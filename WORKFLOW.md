@@ -59,3 +59,6 @@ Semua data dummy yang dibuat selama pengujian di Track B atau Track C **wajib di
 | `/do` | Menjalankan pasangan Track A + B berikutnya pada topik aktif pertama |
 | `/do <topik>` | Menjalankan pasangan berikutnya khusus untuk topik tertentu (mis. `/do auth`) |
 | `/do <task-id>` | Menjalankan 1 task spesifik saja secara terisolasi (mis. `/do A02`) |
+| `/release` | Menghapus `docs/` dan merangkum perubahan sesuai tanggal ke `CHANGELOG.md` (Frontend / Backend / Monorepo) |
+| `/release-publish` | Menjalankan `/release` + membuat versi baru child (`v2.x` → `v2.(x+1)`), commit, tag & push |
+| `/release-publish-mayor` | Menjalankan `/release` + membuat versi baru parent (`v2.x` → `v3.0`), commit, tag & push |

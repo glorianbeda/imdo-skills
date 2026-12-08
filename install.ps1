@@ -6,7 +6,7 @@
 
 $ErrorActionPreference = "Stop"
 $RepoUrl = "https://github.com/glorianbeda/imdo-skills.git"
-$Skills = @("discuss", "improvements", "list-tasks", "do", "ui-ux-pro-max")
+$Skills = @("discuss", "improvements", "list-tasks", "do", "release", "release-publish", "release-publish-mayor", "ui-ux-pro-max")
 
 Write-Host ""
 Write-Host "🚀 Antigravity Workflow Skills Installer (Windows)" -ForegroundColor Cyan
@@ -71,7 +71,10 @@ try {
     Write-Host "   /discuss <topik>      -> Analisis sistem & arsitektur"
     Write-Host "   /improvements <topik> -> Buat PRD & Dual-Track Tasks"
     Write-Host "   /list-tasks           -> Monitor progres task"
-    Write-Host "   /do                   -> Eksekusi task paralel (Frontend + Backend)"
+    Write-Host "   /do                     -> Eksekusi task paralel (Frontend + Backend)"
+    Write-Host "   /release                -> Hapus docs/ & buat CHANGELOG.md sesuai tanggal"
+    Write-Host "   /release-publish        -> Publish versi minor baru (v2.x -> v2.(x+1))"
+    Write-Host "   /release-publish-mayor  -> Publish versi major/parent baru (v2.x -> v3.0)"
     Write-Host ""
 }
 finally {

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_URL="https://github.com/glorianbeda/imdo-skills.git"
-SKILLS=("discuss" "improvements" "list-tasks" "do" "ui-ux-pro-max")
+SKILLS=("discuss" "improvements" "list-tasks" "do" "release" "release-publish" "release-publish-mayor" "ui-ux-pro-max")
 
 MODE="project"
 TARGET_DIR="$(pwd)"
@@ -158,6 +158,9 @@ echo "💡 Cara pakai di Antigravity / AI Agent:"
 echo "   1. /discuss <topik>      -> Analisis sistem & arsitektur sebelum ngoding"
 echo "   2. /improvements <topik> -> Buat PRD, Master Tracker, dan Sub-Tasks (A/B/C)"
 echo "   3. /list-tasks           -> Lihat progres & daftar task aktif"
-echo "   4. /do                   -> Eksekusi task paralel (Frontend + Backend)"
-echo "   5. ui-ux-pro-max         -> Referensi UI/UX design system & anti-AI-slop"
+echo "   4. /do                     -> Eksekusi task paralel (Frontend + Backend)"
+echo "   5. /release                -> Hapus docs/ & buat CHANGELOG.md sesuai tanggal"
+echo "   6. /release-publish        -> Publish versi minor baru (v2.x -> v2.(x+1))"
+echo "   7. /release-publish-mayor  -> Publish versi major/parent baru (v2.x -> v3.0)"
+echo "   8. ui-ux-pro-max           -> Referensi UI/UX design system & anti-AI-slop"
 echo ""

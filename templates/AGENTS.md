@@ -21,6 +21,9 @@ Setiap kali pengguna meminta analisis fitur, perbaikan terstruktur, atau peningk
    - Eksekusi task step-by-step secara paralel (**Track A** + **Track B** bersamaan via subagent) dalam batasan topik Master Tracker yang sama (**Topic-First Boundary**).
    - Terapkan atomic lock (`tasks/.locks/<task-id>.lock`) dan status `🔵 IN PROGRESS` sebelum edit kode, lalu ubah menjadi `🟢 COMPLETED` dan hapus lock setelah selesai.
    - Setelah Track A & B pada satu topik tuntas, jalankan Track C hingga Master Tracker berstatus `🟢 ALL TASKS COMPLETED`.
+5. **`/release`, `/release-publish`, `/release-publish-mayor`**:
+   - Ekstrak perubahan dari `docs/` sesuai tanggal ke `CHANGELOG.md` (menyesuaikan repo Frontend, Backend, atau Monorepo), hapus `docs/`, dan pastikan `CHANGELOG.md` tidak ter-ignore dan ter-track di git.
+   - `/release-publish` menaikkan versi child (`v2.x` → `v2.(x+1)`), sedangkan `/release-publish-mayor` menaikkan versi parent (`v2.x` → `v3.0`).
 
 ## 2. Post-Test Data Cleanup & Safety Protocol
 - Setiap data dummy/uji yang dibuat saat verifikasi **WAJIB DIHAPUS** segera setelah test lulus, hanya menargetkan ID/path spesifik yang dibuat oleh test (`whereIn('id', $testIds)`).

@@ -14,6 +14,8 @@ Repository ini berisi **Dual-Track Improvements Workflow** lengkap (`/discuss` �
 | **Dual-Track Planner** | `/improvements <topik>` | Menghasilkan PRD, Master Tracker, dan Sub-Tasks terpisah ke **Track A (Frontend)**, **Track B (Backend)**, & **Track C (Verification)** dengan ID unik per hari. |
 | **Task Inspector** | `/list-tasks` | Menampilkan progres task aktif (`🟡 PENDING`, `🔵 IN PROGRESS`, `🟢 COMPLETED`) dengan persentase dan link langsung. |
 | **Parallel Executor** | `/do`, `/do <topik>`, `/do <ID>` | Mengeksekusi Track A & Track B **secara paralel** dalam batasan topik yang sama, lengkap dengan file locking multi-terminal. |
+| **Release Manager** | `/release` | Menghapus folder `docs/`, merangkum perubahan sesuai tanggal ke `CHANGELOG.md` (Frontend / Backend / Monorepo), dan memastikan `CHANGELOG.md` ter-track di repo. |
+| **Release Publisher** | `/release-publish`, `/release-publish-mayor` | Menjalankan `/release` lalu membuat versi baru (`v2.x` bertambah pada `/release-publish`, atau parent `v3.0` pada `/release-publish-mayor`), commit, tag, dan push. |
 | **UI/UX Pro Max** | Otomatis saat desain UI | Database lokal & generator design system (`search.py`, `design_system.py`) untuk mencegah tampilan generik / AI-slop. |
 
 ---
@@ -31,6 +33,7 @@ flowchart LR
     F --> H["Track C: E2E &amp; Verification"]
     G --> H
     H --> I["🟢 ALL TASKS COMPLETED"]
+    I --> J["/release | /release-publish<br/>Hapus docs/ &amp; Update CHANGELOG.md"]
 ```
 
 ---
@@ -89,6 +92,30 @@ cd imdo-skills
 
 ---
 
+## 🔄 Cara Update Skills yang Sudah Terpasang
+
+Jika ada pembaruan skill baru di repository ini, Anda **cukup menjalankan ulang perintah installer** yang sama (tidak perlu menghapus folder `.agent/skills/` secara manual):
+
+- **Otomatis Update**: `install.sh` dan `install.ps1` akan mendeteksi skill yang sudah ada lalu **otomatis memperbaruinya** (`↻ Memperbarui skill: ...`) serta menambahkan skill baru yang belum terpasang.
+- **Aman untuk `AGENTS.md`**: Jika Anda menambahkan flag `--with-agents-md` / `-WithAgentsMd`, file `AGENTS.md` yang sudah ada di proyek Anda **tidak akan ditimpa** (otomatis dilewati).
+
+**Update di Proyek Aktif (macOS / Linux / Git Bash):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/glorianbeda/imdo-skills/main/install.sh | bash
+```
+
+**Update Global (macOS / Linux / Git Bash):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/glorianbeda/imdo-skills/main/install.sh | bash -s -- --global
+```
+
+**Update di Windows PowerShell:**
+```powershell
+irm https://raw.githubusercontent.com/glorianbeda/imdo-skills/main/install.ps1 | iex
+```
+
+---
+
 ## 📂 Struktur Repository
 
 ```text
@@ -109,6 +136,12 @@ imdo-skills/
     │   └── SKILL.md           # Skill /list-tasks (Task Progress Inspector)
     ├── do/
     │   └── SKILL.md           # Skill /do (Parallel Dual-Agent Executor)
+    ├── release/
+    │   └── SKILL.md           # Skill /release (Changelog & Docs Cleanup)
+    ├── release-publish/
+    │   └── SKILL.md           # Skill /release-publish (Minor Version Bump v2.x)
+    ├── release-publish-mayor/
+    │   └── SKILL.md           # Skill /release-publish-mayor (Major Version Bump v3.0)
     └── ui-ux-pro-max/         # Skill UI/UX Pro Max (Design Intelligence)
         ├── SKILL.md
         ├── data/
@@ -145,7 +178,14 @@ imdo-skills/
    - Bisa juga target topik tertentu: `/do laporan`
    - Bisa juga target 1 task spesifik: `/do A02` atau `/do B01`
 
-5. **Gunakan `ui-ux-pro-max` untuk Riset Desain (Opsional, membutuhkan Python 3):**
+5. **Rilis & Changelog Otomatis:**
+   ```text
+   /release                  # Hapus docs/ -> CHANGELOG.md sesuai tanggal (belum tag versi)
+   /release-publish          # Hapus docs/ -> CHANGELOG.md + bump versi minor (v2.x -> v2.(x+1))
+   /release-publish-mayor    # Hapus docs/ -> CHANGELOG.md + bump versi parent/major (v2.x -> v3.0)
+   ```
+
+6. **Gunakan `ui-ux-pro-max` untuk Riset Desain (Opsional, membutuhkan Python 3):**
    ```bash
    python3 .agent/skills/ui-ux-pro-max/scripts/search.py "analytics dashboard clean" --design-system
    ```

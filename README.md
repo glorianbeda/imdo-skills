@@ -1,0 +1,167 @@
+# 🚀 Antigravity Workflow Skills & UI/UX Pro Max
+
+Koleksi **Agent Skills** siap pakai untuk **Google Antigravity** (dan AI coding agent yang mendukung standar `SKILL.md` di `.agent/skills/` atau `.agents/skills/`).
+
+Repository ini berisi **Dual-Track Improvements Workflow** lengkap (`/discuss` → `/improvements` → `/list-tasks` → `/do`) beserta **`ui-ux-pro-max`** (design system intelligence, 79+ UI styles, 192 palet warna, 74 font pairings, dan 119 UX guidelines) sehingga rekan tim bisa langsung menginstall dan memakai workflow yang sama di laptop masing-masing hanya dengan **1 perintah**.
+
+---
+
+## ✨ Daftar Skills yang Tersedia
+
+| Skill | Perintah / Trigger | Fungsi Utama |
+| :--- | :--- | :--- |
+| **System Analyst** | `/discuss <topik>` | Brainstorming teknis & analisis arsitektur terstruktur (FR/NFR, Mermaid diagram, edge cases, trade-offs) sebelum menulis kode. |
+| **Dual-Track Planner** | `/improvements <topik>` | Menghasilkan PRD, Master Tracker, dan Sub-Tasks terpisah ke **Track A (Frontend)**, **Track B (Backend)**, & **Track C (Verification)** dengan ID unik per hari. |
+| **Task Inspector** | `/list-tasks` | Menampilkan progres task aktif (`🟡 PENDING`, `🔵 IN PROGRESS`, `🟢 COMPLETED`) dengan persentase dan link langsung. |
+| **Parallel Executor** | `/do`, `/do <topik>`, `/do <ID>` | Mengeksekusi Track A & Track B **secara paralel** dalam batasan topik yang sama, lengkap dengan file locking multi-terminal. |
+| **UI/UX Pro Max** | Otomatis saat desain UI | Database lokal & generator design system (`search.py`, `design_system.py`) untuk mencegah tampilan generik / AI-slop. |
+
+---
+
+## 🔄 Alur Kerja (Workflow Overview)
+
+```mermaid
+flowchart LR
+    A["💡 Ide / Kebutuhan"] --> B["/discuss &lt;topik&gt;<br/>Lead System Analyst"]
+    B --> C["/improvements &lt;topik&gt;<br/>PRD + Master Tracker + Tasks"]
+    C --> D["/list-tasks<br/>Cek Antrean & Progres"]
+    D --> E["/do<br/>Eksekusi Paralel"]
+    E --> F["Track A: Frontend Architect"]
+    E --> G["Track B: Backend Engineer"]
+    F --> H["Track C: E2E &amp; Verification"]
+    G --> H
+    H --> I["🟢 ALL TASKS COMPLETED"]
+```
+
+---
+
+## ⚡ Cara Install Cepat (Untuk Laptop Teman / Rekan Tim)
+
+Buka terminal di dalam **folder proyek** Anda (atau di mana saja jika ingin install secara global), lalu jalankan salah satu perintah berikut:
+
+### 🐧 macOS / Linux / Git Bash (Windows)
+
+**1. Install ke proyek yang sedang dibuka (Direkomendasikan):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.sh | bash
+```
+
+**2. Install ke proyek + sertakan template `AGENTS.md`:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.sh | bash -s -- --with-agents-md
+```
+
+**3. Install secara Global (aktif di semua proyek di laptop Anda):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.sh | bash -s -- --global
+```
+
+---
+
+### 🪟 Windows PowerShell
+
+**1. Install ke proyek yang sedang dibuka:**
+```powershell
+irm https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.ps1 | iex
+```
+
+**2. Install secara Global atau dengan `AGENTS.md` (via clone):**
+```powershell
+git clone https://github.com/glorianbeda/antigravity-workflow-skills.git $env:TEMP\ag-skills
+& $env:TEMP\ag-skills\install.ps1 -WithAgentsMd
+# Atau untuk global:
+& $env:TEMP\ag-skills\install.ps1 -Global
+```
+
+---
+
+### 🛠️ Install Manual (Via Git Clone)
+
+Jika ingin melihat isi repo atau menginstall ke folder proyek tertentu:
+
+```bash
+git clone https://github.com/glorianbeda/antigravity-workflow-skills.git
+cd antigravity-workflow-skills
+
+# Install ke folder proyek target
+./install.sh --project /path/to/proyek-kamu --with-agents-md
+```
+
+---
+
+## 📂 Struktur Repository
+
+```text
+antigravity-workflow-skills/
+├── README.md                  # Dokumentasi utama & panduan instalasi
+├── WORKFLOW.md                # Panduan detail penggunaan Dual-Track Workflow
+├── LICENSE                    # Lisensi MIT
+├── install.sh                 # Installer otomatis macOS / Linux / Git Bash
+├── install.ps1                # Installer otomatis Windows PowerShell
+├── templates/
+│   └── AGENTS.md              # Template aturan proyek agar agent konsisten
+└── skills/
+    ├── discuss/
+    │   └── SKILL.md           # Skill /discuss (Lead System Analyst)
+    ├── improvements/
+    │   └── SKILL.md           # Skill /improvements (PRD & Task Generator)
+    ├── list-tasks/
+    │   └── SKILL.md           # Skill /list-tasks (Task Progress Inspector)
+    ├── do/
+    │   └── SKILL.md           # Skill /do (Parallel Dual-Agent Executor)
+    └── ui-ux-pro-max/         # Skill UI/UX Pro Max (Design Intelligence)
+        ├── SKILL.md
+        ├── data/
+        ├── references/
+        └── scripts/
+```
+
+---
+
+## 📖 Cara Menggunakan Sehari-hari
+
+1. **Mulai dengan Diskusi Teknis:**
+   ```text
+   /discuss fitur export laporan transaksi ke PDF dan Excel
+   ```
+   Agent akan berperan sebagai *Lead System Analyst* dan membedah kebutuhan, diagram alur, dampak database, serta edge cases.
+
+2. **Generate PRD & Tasks Dual-Track:**
+   ```text
+   /improvements export laporan transaksi
+   ```
+   Agent otomatis membuat folder `docs/improvements/YYYY-MM-DD_improvements/` berisi PRD, Master Tracker, dan file tugas terpisah (`A01`, `B01`, `C01`, dst.).
+
+3. **Pantau Daftar Tugas:**
+   ```text
+   /list-tasks
+   ```
+
+4. **Eksekusi Paralel Step-by-Step:**
+   ```text
+   /do
+   ```
+   Agent menjalankan pasangan `A01` (Frontend) + `B01` (Backend) secara bersamaan, lalu berhenti agar Anda bisa review. Ketik `/do` lagi untuk pasangan berikutnya hingga `Track C` selesai.
+   - Bisa juga target topik tertentu: `/do laporan`
+   - Bisa juga target 1 task spesifik: `/do A02` atau `/do B01`
+
+5. **Gunakan `ui-ux-pro-max` untuk Riset Desain (Opsional, membutuhkan Python 3):**
+   ```bash
+   python3 .agent/skills/ui-ux-pro-max/scripts/search.py "analytics dashboard clean" --design-system
+   ```
+
+> Untuk penjelasan mendalam mengenai aturan locking, penomoran unik per hari, dan isolasi file, baca [WORKFLOW.md](./WORKFLOW.md).
+
+---
+
+## 📋 Prasyarat
+
+- **Git** (untuk instalasi via one-liner atau clone)
+- **Python 3** (opsional, dibutuhkan jika menjalankan script pencarian `ui-ux-pro-max`)
+- **Google Antigravity** atau AI coding tool yang membaca folder `.agent/skills/` / `.agents/skills/`
+
+---
+
+## 📄 Lisensi
+
+Proyek ini dirilis di bawah lisensi [MIT](./LICENSE). Silakan gunakan, modifikasi, dan bagikan ke tim Anda.

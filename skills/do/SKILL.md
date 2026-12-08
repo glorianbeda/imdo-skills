@@ -1,0 +1,123 @@
+---
+name: do
+description: Execute pending improvement tasks step-by-step. Use `/do` to run the next pending task(s) topic-by-topic (executing Track A and Track B concurrently within the active topic until its Track C verification is complete), `/do <topic>` to target a specific topic, or `/do <task-id>` (e.g., `/do A04` or `/do B03`) to execute a specific task with strict single-task targeting.
+---
+
+# /do - Step-by-Step Task Execution Engine (Parallel Dual-Agent with Topic-First Tracker Boundary)
+
+When the user types `/do`, `/do [topic]`, or `/do [task-id]`, this skill executes improvement tasks **secara bertahap satu per satu (step-by-step)** dengan pembatasan topik yang ketat (**Topic-First / Tracker-Bound Execution**):
+
+- **Tanpa Argumen (`/do`)**:
+  - Secara otomatis memilih **Master Tracker topik pertama yang belum selesai** (`tasks/00-master-tracker-*.md`).
+  - Mengambil **1 task pending dari Track A dan 1 task pending dari Track B HANYA DARI TOPIK TERSEBUT** untuk dieksekusi bersamaan (Dual-Agent Parallel Execution).
+  - **DILARANG MENCAMPUR ADUK TOPIK**: Sistem TIDAK AKAN PERNAH mengambil Track A dari topik 1 dan Track B dari topik 2.
+  - Setelah Track A & Track B topik tersebut selesai, sistem langsung mengeksekusi **Track C (Verifikasi) dari topik tersebut**.
+  - Hanya ketika topik tersebut 100% tuntas (`🟢 ALL TASKS COMPLETED`), pemanggilan `/do` berikutnya akan melangkah ke topik berikutnya!
+- **Target Topik (`/do <topic>`)**:
+  - Memfokuskan eksekusi pada topik tertentu (contoh: `/do hero`, `/do footer`, atau nomor PRD `/do 02`).
+- **Task Spesifik (`/do <task-id>`)**:
+  - Mengeksekusi task tertentu (contoh: `/do A01`, `/do B03`, `/do C02`) dengan **resolusi target eksak (strict exact match)** sehingga agen 100% fokus pada task yang diminta tanpa risiko ambigu atau salah sasaran (`xxx` vs `xxy`).
+- **Multi-Terminal Concurrency Guard**:
+  - Menerapkan **Immediate Atomic Claim & File Locking (`tasks/.locks/`)**. Sesi lain otomatis melewati (*auto-skip*) task yang sedang `🔵 IN PROGRESS` dan mengambil task pending berikutnya yang bebas.
+- Setelah satu pasangan/langkah selesai, agen memperbarui status menjadi `🟢 COMPLETED`, melepaskan lock file, melaporkan hasil perubahan secara ringkas, dan **berhenti (stop)** agar pengguna dapat me-review sebelum melanjutkan ke task berikutnya dengan mengetik `/do` kembali.
+
+---
+
+## Execution Protocol
+
+### Step 1: Detect Active Improvement Directory, Locks, & Target Tasks
+1. Scan `docs/improvements/` untuk menemukan folder tracker aktif terbaru (contoh: `docs/improvements/YYYY-MM-DD_improvements/`).
+2. Pastikan direktori lock tersedia: `docs/improvements/<folder>/tasks/.locks/`.
+3. Pindai file lock aktif di `tasks/.locks/*.lock`:
+   - Task yang memiliki file `.lock` aktif (< 30 menit) atau berstatus `🔵 IN PROGRESS` di Master Tracker dianggap **SEDANG BERJALAN di sesi/terminal lain** dan **WAJIB DILEWATI (SKIPPED)**.
+   - Jika lock file berusia > 30 menit (stale akibat proses/terminal crash), sistem berhak mengabaikannya (*stale lock recovery*).
+
+4. Tentukan target task yang akan dieksekusi:
+
+   - **Kasus A: `/do` (Tanpa Argumen - Topic-First / Tracker-Bound Execution)**:
+     1. **Pilih Active Master Tracker (Boundary Topik)**:
+        - Pindai semua Master Tracker di folder hari ini: `tasks/00-master-tracker-*.md`.
+        - Urutkan berdasarkan urutan pembuatan / nomor PRD.
+        - Temukan **Master Tracker PERTAMA yang belum selesai** (status belum `🟢 ALL TASKS COMPLETED` dan masih memiliki task pending/unlocked).
+        - Jika semua Master Tracker sudah berstatus `🟢 ALL TASKS COMPLETED`, laporkan: *"🎉 Seluruh topik perbaikan hari ini telah selesai 100%!"*
+     2. **Isolasi Task pada Topik Tersebut Saja (Strict Topic Boundary)**:
+        - Baca tabel checklist pada Master Tracker terpilih tersebut. Dapatkan daftar Task ID yang menjadi milik topik ini saja.
+        - Urutkan task dalam topik tersebut dengan **Natural Numeric Sort** (`A01` < `A02` < ...; `B01` < ...; `C01` < ...).
+        - Ambil **1 task Track A pending & unlocked terendah DARI TOPIK INI**.
+        - Ambil **1 task Track B pending & unlocked terendah DARI TOPIK INI**.
+        - **Larangan Kontaminasi Lintas Topik**: Jika di topik ini Track B sudah habis tetapi Track A masih ada sisa (atau sebaliknya), jalankan sisa task tersebut HANYA dari topik ini. Dilarang keras mengambil task dari topik/tracker lain!
+        - Jika seluruh task Track A dan Track B di topik ini sudah selesai, ambil **1 task Track C (Verifikasi & Testing) DARI TOPIK INI** (misal: `C01`, `C02`, ...).
+        - Begitu Track C selesai, perbarui status Master Tracker topik ini menjadi `🟢 ALL TASKS COMPLETED`.
+
+   - **Kasus B: `/do <topic>` (Target Topik Tertentu)**:
+     - Jika argumen yang dimasukkan bukan berformat Task ID (bukan regex `^[ABC][0-9]+$`), sistem mencocokkannya sebagai kata kunci topik (misal: `/do hero`, `/do footer`, `/do auth`, atau `/do 02`).
+     - Cari file Master Tracker yang cocok dengan keyword: `tasks/00-master-tracker-*<keyword>*.md`.
+     - Terapkan alur Kasus A di atas secara eksklusif pada Master Tracker topik yang dipilih tersebut.
+
+   - **Kasus C: `/do <task-id>` (Task Spesifik - Strict Exact Resolution)**:
+     1. **Normalisasi Task ID**:
+        - Trim spasi dan ubah ke uppercase: misal `a04` -> `A04`, `b03` -> `B03`.
+        - Jika user memasukkan format 1 digit angka (misal `A1` atau `b3`), normalisasi ke format 2-digit (`A01`, `B03`).
+     2. **Pencarian File Eksak (Exact-Prefix Anchored Matching)**:
+        - Cari file di `tasks/` dengan prefix eksak: `tasks/${TARGET_ID}-*.md` (contoh: jika target `A01`, cari pola `tasks/A01-*.md`).
+        - **DILARANG MENGGUNAKAN WILDCARD LONGGAR**: Jangan pernah mencari `*${TARGET_ID}*` atau regex tanpa batas awal! Mencari `*A01*` akan menyebabkan kerancuan karena dapat mencocokkan `A010`, `A011`, atau `A012`.
+        - **Fokus Tunggal & Pencegahan Kerancuan (xxx vs xxy)**: Pastikan agen HANYA mengeksekusi file yang memiliki prefix ID persis `${TARGET_ID}-`. Dilarang melompat atau berpindah ke file task lain.
+     3. **Validasi Jumlah File yang Ditemukan**:
+        - **0 file ditemukan**: Laporkan error: *"❌ Task ${TARGET_ID} tidak ditemukan di folder aktif docs/improvements/.../tasks/."* Tampilkan daftar Task ID yang tersedia, lalu **BERHENTI (STOP)**.
+        - **> 1 file ditemukan (Duplikasi Legasi)**: Laporkan daftar file yang berkonflik dan minta user menyebutkan nama file lengkap agar tidak salah eksekusi. **BERHENTI (STOP)**.
+        - **Tepat 1 file ditemukan**: Target terverifikasi valid (`targetTaskFile`).
+     4. **Cek Status & Lock**:
+        - Jika task berstatus `🟢 COMPLETED`, tanyakan apakah user ingin menjalankan ulang (*re-run*).
+        - Jika task berstatus `🔵 IN PROGRESS` dan lock file aktif (< 30 menit), konfirmasi sebelum mengambil alih dari sesi lain.
+     5. **Identifikasi Master Tracker**:
+        - Temukan Master Tracker (`tasks/00-master-tracker-*.md`) yang mendaftarkan `${TARGET_ID}` agar update status tersinkronisasi dengan benar.
+
+### Step 1.5: Atomic Claim & Task Locking (Pencegahan Tabrakan Mutlak)
+Sebelum agen atau subagent mulai mengedit kode:
+1. Buat lock file di `tasks/.locks/<task-id>.lock` berisi timestamp ISO dan ID sesi:
+   `echo "$(date -Iseconds) | session:${CONVERSATION_ID}" > tasks/.locks/<task-id>.lock`
+2. Segera perbarui status task tersebut di file task markdown (`tasks/<task-id>-*.md`) dan tabel Master Tracker terkait (`tasks/00-master-tracker-*.md`) menjadi:
+   `🔵 IN PROGRESS`
+3. Dengan demikian, jika sesi terminal lain menjalankan `/do` beberapa detik kemudian, sesi tersebut akan langsung melihat task ini sebagai `IN PROGRESS` dan melompat ke task berikutnya tanpa tabrakan.
+
+### Step 2: Eksekusi Tugas Terisolasi (Dual-Agent atau Single-Agent Sesuai Target)
+- **Jika Menjalankan Pasangan Kasus A/B (Track A + Track B paralel)**:
+  1. **Luncurkan Subagent A (Frontend Architect)** via `invoke_subagent`:
+     - `Role`: `Frontend Architect`
+     - `TypeName`: `self`
+     - `Prompt`: Jalankan file task Track A terpilih (`tasks/Axx-*.md`). Patuhi isolasi file Frontend proyek, panduan `ui-ux-pro-max`, dan anti-AI-slop.
+  2. **Luncurkan Subagent B (Backend Engineer)** via `invoke_subagent`:
+     - `Role`: `Backend Engineer`
+     - `TypeName`: `self`
+     - `Prompt`: Jalankan file task Track B terpilih (`tasks/Bxx-*.md`). Patuhi isolasi file Backend proyek, Clean Architecture, dan pastikan data testing yang dibuat memiliki mekanisme cleanup pasca-test.
+  3. **Reactive Wakeup**: Tunggu hingga kedua subagent selesai.
+
+- **Jika Menjalankan Task Spesifik Kasus C (`/do <task-id>`)**:
+  - **Isolasi Track Mutlak**:
+    - Jika target adalah Track A (`A...`): HANYA luncurkan Subagent A (`Frontend Architect`). JANGAN menjalankan Track B atau menyentuh backend!
+    - Jika target adalah Track B (`B...`): HANYA luncurkan Subagent B (`Backend Engineer`). JANGAN menjalankan Track A atau menyentuh frontend!
+    - Jika target adalah Track C (`C...`): Jalankan verifikasi Track C saja.
+  - Berikan prompt dengan path absolut file task (`file://...`) dan instruksikan subagent untuk **HANYA FOKUS pada acceptance criteria task `${TARGET_ID}` tersebut**, tanpa menyentuh fitur atau file di luar cakupan task.
+
+### Step 3: Update Status, Release Lock, & Quality Check
+1. Verifikasi bahwa file yang dimodifikasi tersimpan dengan baik dan tidak ada syntax error.
+2. Jalankan formatter/linter atau test suite proyek jika tersedia (misal `vendor/bin/pint --dirty --format agent`, `npm run lint`, `php artisan test`, `pytest`).
+3. Hapus lock file: `rm -f tasks/.locks/<task-id>.lock`.
+4. Perbarui status task yang baru saja diselesaikan di:
+   - File task masing-masing (`tasks/<task-id>-*.md`) dari `🔵 IN PROGRESS` menjadi `🟢 COMPLETED`.
+   - File Master Tracker terkait (`tasks/00-master-tracker-*.md`) pada tabel checklist menjadi `🟢 COMPLETED`.
+
+### Step 3.5: Mandatory Post-Test Data Cleanup & Zero Collateral Damage Protocol
+Jika eksekusi task melibatkan pengujian / verifikasi langsung yang membuat data dummy/testing (seperti akun test, transaksi uji coba, berkas upload sementara, token auth):
+1. **Pembersihan Wajib Pasca-Pengujian**:
+   - Seluruh data dummy atau artefak pengujian tersebut **WAJIB DIHAPUS SEGERA** setelah pengujian/verifikasi selesai dan dipastikan lulus.
+2. **Isolasi Mutlak & Proteksi Data Lain (Zero Collateral Damage)**:
+   - **Hanya hapus data uji yang dibuat**: Penghapusan HANYA boleh menargetkan ID spesifik atau path file yang dicatat saat pembuatan test.
+   - **DILARANG KERAS MENGHAPUS DATA LAIN**: Dilarang keras melakukan `truncate`, query `DELETE FROM <table>` tanpa ID spesifik, atau wildcard file deletion (`rm -rf`) pada direktori bersama.
+
+### Step 4: Laporan Ringkas & Pause (Tunggu Instruksi Lanjutan)
+Laporkan kepada pengguna:
+- Task apa yang baru saja diselesaikan (dengan link markdown file).
+- Rangkuman perubahan yang dilakukan.
+- Task apa yang berikutnya pending atau sedang dikerjakan sesi lain dalam antrean.
+- Beri tahu pengguna bahwa mereka dapat mengetik `/do` lagi untuk melanjutkan ke task/pasangan berikutnya, atau me-review hasil saat ini.

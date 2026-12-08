@@ -5,7 +5,7 @@
 )
 
 $ErrorActionPreference = "Stop"
-$RepoUrl = "https://github.com/glorianbeda/antigravity-workflow-skills.git"
+$RepoUrl = "https://github.com/glorianbeda/imdo-skills.git"
 $Skills = @("discuss", "improvements", "list-tasks", "do", "ui-ux-pro-max")
 
 Write-Host ""

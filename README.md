@@ -43,17 +43,17 @@ Buka terminal di dalam **folder proyek** Anda (atau di mana saja jika ingin inst
 
 **1. Install ke proyek yang sedang dibuka (Direkomendasikan):**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/glorianbeda/imdo-skills/main/install.sh | bash
 ```
 
 **2. Install ke proyek + sertakan template `AGENTS.md`:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.sh | bash -s -- --with-agents-md
+curl -fsSL https://raw.githubusercontent.com/glorianbeda/imdo-skills/main/install.sh | bash -s -- --with-agents-md
 ```
 
 **3. Install secara Global (aktif di semua proyek di laptop Anda):**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.sh | bash -s -- --global
+curl -fsSL https://raw.githubusercontent.com/glorianbeda/imdo-skills/main/install.sh | bash -s -- --global
 ```
 
 ---
@@ -62,12 +62,12 @@ curl -fsSL https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-sk
 
 **1. Install ke proyek yang sedang dibuka:**
 ```powershell
-irm https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/glorianbeda/imdo-skills/main/install.ps1 | iex
 ```
 
 **2. Install secara Global atau dengan `AGENTS.md` (via clone):**
 ```powershell
-git clone https://github.com/glorianbeda/antigravity-workflow-skills.git $env:TEMP\ag-skills
+git clone https://github.com/glorianbeda/imdo-skills.git $env:TEMP\ag-skills
 & $env:TEMP\ag-skills\install.ps1 -WithAgentsMd
 # Atau untuk global:
 & $env:TEMP\ag-skills\install.ps1 -Global
@@ -80,8 +80,8 @@ git clone https://github.com/glorianbeda/antigravity-workflow-skills.git $env:TE
 Jika ingin melihat isi repo atau menginstall ke folder proyek tertentu:
 
 ```bash
-git clone https://github.com/glorianbeda/antigravity-workflow-skills.git
-cd antigravity-workflow-skills
+git clone https://github.com/glorianbeda/imdo-skills.git
+cd imdo-skills
 
 # Install ke folder proyek target
 ./install.sh --project /path/to/proyek-kamu --with-agents-md
@@ -92,7 +92,7 @@ cd antigravity-workflow-skills
 ## 📂 Struktur Repository
 
 ```text
-antigravity-workflow-skills/
+imdo-skills/
 ├── README.md                  # Dokumentasi utama & panduan instalasi
 ├── WORKFLOW.md                # Panduan detail penggunaan Dual-Track Workflow
 ├── LICENSE                    # Lisensi MIT

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="https://github.com/glorianbeda/antigravity-workflow-skills.git"
+REPO_URL="https://github.com/glorianbeda/imdo-skills.git"
 SKILLS=("discuss" "improvements" "list-tasks" "do" "ui-ux-pro-max")
 
 MODE="project"
@@ -25,10 +25,10 @@ Options:
 
 Examples:
   # Install into current project
-  curl -fsSL https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/glorianbeda/imdo-skills/main/install.sh | bash
 
   # Install globally
-  curl -fsSL https://raw.githubusercontent.com/glorianbeda/antigravity-workflow-skills/main/install.sh | bash -s -- --global
+  curl -fsSL https://raw.githubusercontent.com/glorianbeda/imdo-skills/main/install.sh | bash -s -- --global
 
   # Install into specific project with AGENTS.md template
   ./install.sh --project /path/to/my-app --with-agents-md

@@ -101,9 +101,10 @@ Sebelum agen atau subagent mulai mengedit kode:
 
 ### Step 3: Update Status, Release Lock, & Quality Check
 1. Verifikasi bahwa file yang dimodifikasi tersimpan dengan baik dan tidak ada syntax error.
-2. Jalankan formatter/linter atau test suite proyek jika tersedia (misal `vendor/bin/pint --dirty --format agent`, `npm run lint`, `php artisan test`, `pytest`).
-3. Hapus lock file: `rm -f tasks/.locks/<task-id>.lock`.
-4. Perbarui status task yang baru saja diselesaikan di:
+2. Jalankan formatter/linter, build check, serta **Core / Critical test suite** proyek jika tersedia sesuai tech stack (deteksi otomatis dari konfigurasi proyek, misal `phpunit --configuration phpunit.core.xml`, `npm run test` / `npm run build`, `pytest`, `go test ./...`).
+3. Pastikan tidak ada file test baru yang duplikat untuk domain yang sama atau test kosmetik UI/CSS yang tertinggal (patuhi prinsip *1 Domain = 1 File Test*).
+4. Hapus lock file: `rm -f tasks/.locks/<task-id>.lock`.
+5. Perbarui status task yang baru saja diselesaikan di:
    - File task masing-masing (`tasks/<task-id>-*.md`) dari `🔵 IN PROGRESS` menjadi `🟢 COMPLETED`.
    - File Master Tracker terkait (`tasks/00-master-tracker-*.md`) pada tabel checklist menjadi `🟢 COMPLETED`.
 

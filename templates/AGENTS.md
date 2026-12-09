@@ -28,3 +28,8 @@ Setiap kali pengguna meminta analisis fitur, perbaikan terstruktur, atau peningk
 ## 2. Post-Test Data Cleanup & Safety Protocol
 - Setiap data dummy/uji yang dibuat saat verifikasi **WAJIB DIHAPUS** segera setelah test lulus, hanya menargetkan ID/path spesifik yang dibuat oleh test (`whereIn('id', $testIds)`).
 - Dilarang keras melakukan `truncate` atau bulk delete tanpa filter ID eksplisit.
+
+## 3. Test Hygiene & Zero-Proliferation Policy (Multi-Stack)
+- **1 Domain / Modul = 1 File Test (`Append-First`)**: Sebelum membuat file test baru, cek direktori test proyek. Jika file test untuk domain/modul tersebut sudah ada, **WAJIB tambahkan test case baru di file tersebut** (`append`) dan dilarang membuat file test baru per task/bugfix.
+- **No UI-Cosmetic Tests**: Dilarang membuat unit/feature test untuk perubahan CSS, styling, layout, atau markup statis murni. Verifikasi UI cukup melalui build/typecheck/linter dan cek visual.
+- **Core / Critical Suite Gate**: Fokuskan automated test pada business logic, auth/security, payment/concurrency, API contract, dan migrasi data. Jalankan suite inti proyek sesuai tech stack sebelum menandai task selesai.

@@ -76,7 +76,10 @@ Directly generate all task markdown files dengan ID sekuensial unik lanjutan yan
      - Dedicated Validation layer (`FormRequest`, Zod/Joi schema, etc.).
      - Domain Service layer for business logic.
      - Never swallow exceptions; use contextual logging.
-     - Include unit/feature tests for new or modified logic.
+     - **Test Hygiene & Zero-Proliferation Policy (Multi-Stack)**:
+       - **1 Domain/Modul = 1 File Test (`Append-First`)**: Sebelum membuat file test baru, pindai direktori test proyek (`tests/`, `__tests__/`, `spec/`, dll.). Jika file test untuk domain/modul tersebut sudah ada (misal `AuthTest.php`, `auth.test.ts`, `test_payment.py`, `order_test.go`), **WAJIB tambahkan test case baru ke dalam file tersebut** (`append`), **DILARANG** membuat file test baru per task/bugfix.
+       - **Fokus pada Logic & Contract**: Tulis automated test hanya untuk business logic, auth/permissions, payment/idempotency, API contract, atau schema/migration.
+       - **Dilarang Membuat Test untuk Kosmetik UI**: Perubahan tampilan/CSS/layout/markup statis murni tidak perlu dibuatkan unit/feature test; cukup verifikasi lewat build/typecheck/lint.
 
 3. **Track C — Final Verification (`C<seq>-task-<name>.md`, contoh: `C01-...` atau lanjutan `C02-...`)**:
    - STANDAR PENAMAAN: Gunakan format `C%02d-task-<name>.md` (contoh: `C01-task-verification.md`, `C02-...`). DILARANG menggunakan prefix ambigu `XX-` agar dapat ditarget secara spesifik via `/do C01`.

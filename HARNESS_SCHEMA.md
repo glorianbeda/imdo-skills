@@ -79,71 +79,14 @@ Dokumen ini mendefinisikan kontrak data JSON di folder `.imdo/` pada root proyek
 {
   "version": 1,
   "workers": [
-    {
-      "id": "w-analyst",
-      "name": "Vex",
-      "role": "analyst",
-      "track": "discuss",
-      "label": "Lead Analyst",
-      "command": ["agy"],
-      "status": "idle",
-      "current_task": null,
-      "current_title": null,
-      "terminal": null,
-      "color": "#a78bfa"
-    },
-    {
-      "id": "w-fe-1",
-      "name": "Kael",
-      "role": "worker",
-      "track": "A",
-      "label": "Frontend Architect",
-      "command": ["agy"],
-      "status": "idle",
-      "current_task": null,
-      "current_title": null,
-      "terminal": null,
-      "color": "#22d3ee"
-    },
-    {
-      "id": "w-be-1",
-      "name": "Nora",
-      "role": "worker",
-      "track": "B",
-      "label": "Backend Engineer",
-      "command": ["agy"],
-      "status": "idle",
-      "current_task": null,
-      "current_title": null,
-      "terminal": null,
-      "color": "#facc15"
-    },
-    {
-      "id": "w-verify-1",
-      "name": "Raka",
-      "role": "verifier",
-      "track": "C",
-      "label": "Lead Verifier",
-      "command": ["agy"],
-      "status": "idle",
-      "current_task": null,
-      "current_title": null,
-      "terminal": null,
-      "color": "#fb7185"
-    },
-    {
-      "id": "w-deployer",
-      "name": "Sora",
-      "role": "deployer",
-      "track": "deploy",
-      "label": "Release Deployer",
-      "command": ["agy"],
-      "status": "idle",
-      "current_task": null,
-      "current_title": null,
-      "terminal": null,
-      "color": "#a3e635"
-    }
+    { "id": "w-analyst-1", "name": "Dhisa", "role": "analyst", "track": "discuss", "label": "Lead Analyst", "command": ["agy"], "status": "idle", "current_task": null, "current_title": null, "terminal": null, "color": "#a78bfa" },
+    { "id": "w-analyst-2", "name": "Gendhis", "role": "analyst", "track": "discuss", "label": "System Analyst", "command": ["agy"], "status": "idle", "current_task": null, "current_title": null, "terminal": null, "color": "#c084fc" },
+    { "id": "w-fe-1", "name": "Nanas", "role": "worker", "track": "A", "label": "Frontend Architect", "command": ["agy"], "status": "idle", "current_task": null, "current_title": null, "terminal": null, "color": "#22d3ee" },
+    { "id": "w-fe-2", "name": "Kael", "role": "worker", "track": "A", "label": "UI Engineer", "command": ["agy"], "status": "idle", "current_task": null, "current_title": null, "terminal": null, "color": "#38bdf8" },
+    { "id": "w-be-1", "name": "Glo", "role": "worker", "track": "B", "label": "Backend Architect", "command": ["agy"], "status": "idle", "current_task": null, "current_title": null, "terminal": null, "color": "#facc15" },
+    { "id": "w-be-2", "name": "Bima", "role": "worker", "track": "B", "label": "API Engineer", "command": ["agy"], "status": "idle", "current_task": null, "current_title": null, "terminal": null, "color": "#fb923c" },
+    { "id": "w-verify-1", "name": "Raka", "role": "verifier", "track": "C", "label": "Lead Verifier", "command": ["agy"], "status": "idle", "current_task": null, "current_title": null, "terminal": null, "color": "#fb7185" },
+    { "id": "w-deployer-1", "name": "Sora", "role": "deployer", "track": "deploy", "label": "Release Deployer", "command": ["agy"], "status": "idle", "current_task": null, "current_title": null, "terminal": null, "color": "#a3e635" }
   ]
 }
 ```

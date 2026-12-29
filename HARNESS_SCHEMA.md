@@ -108,12 +108,16 @@ Dokumen ini mendefinisikan kontrak data JSON di folder `.imdo/` pada root proyek
   },
   "events": [
     {
+      "id": "EV12AB",
       "at": "2026-12-30T02:40:00+07:00",
-      "worker": "Kael",
+      "kind": "note | discuss | task | conflict | deploy",
+      "worker": "Nanas",
       "node": "track_a",
       "task": "A01",
-      "status": "working",
-      "message": "Memulai implementasi UI export"
+      "model": "Helium Med",
+      "status": "dispatched | working | blocked | completed",
+      "message": "Assigned A01: Implementasi UI export",
+      "prompt": "Ringkasan/prompt inti yang dikirim ke worker (maks 600 karakter)"
     }
   ],
   "releases": []

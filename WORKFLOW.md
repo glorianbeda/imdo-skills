@@ -6,9 +6,13 @@ Dokumen ini menjelaskan cara kerja **Dual-Track Improvements Workflow** secara d
 
 ## 1. Filosofi Utama
 
-1. **Think Before Coding (`/discuss`)**: Jangan langsung menyuruh AI menulis kode untuk fitur kompleks. Bedah dulu masalah, edge case, dan dampaknya ke arsitektur.
-2. **Decoupled Dual-Track (`/improvements`)**: Pecah pekerjaan menjadi **Track A (Frontend)** dan **Track B (Backend)** dengan *Kontrak Antarmuka* (API schema + component props) yang jelas di Master Tracker, sehingga dua subagent bisa bekerja bersamaan tanpa saling menimpa file.
-3. **Topic-First & Step-by-Step (`/do`)**: Eksekusi satu topik sampai tuntas (`Track A + Track B → Track C`) sebelum melompat ke topik berikutnya. Berhenti setiap selesai satu batch agar developer bisa me-review diff.
+1. **Capture First (`/notes`)**: Tampung ide, bug, dan catatan mentah di `.imdo/notes.json` tanpa mengganggu fokus pengerjaan saat ini.
+2. **Option-Driven Discussion (`/discuss`)**: Jangan langsung menulis kode. Bedah masalah dan ubah menjadi pertanyaan **pilihan ganda (`A` / `B` / `C` + `Recommended`)** di `.imdo/discussions.json` agar user cukup memilih jawaban lewat CLI atau **Herdr Harness**.
+3. **Decoupled Dual-Track (`/improvements`)**: Baca seluruh opsi terpilih, lalu pecah pekerjaan menjadi **Track A (Frontend)** dan **Track B (Backend)** dengan *Kontrak Antarmuka* jelas di Master Tracker.
+4. **Named Workers & Parallel Execution (`/do`)**: Tugaskan task ke worker bernama (`Kael · Frontend`, `Nora · Backend`, `Raka · Verifier`) dengan file locking & sinkronisasi `.imdo/state.json` real-time ke grafik pipeline n8n.
+5. **Dedicated Deployer (`/deployer` / `/release*`)**: Setelah topik selesai (`🟢 ALL TASKS COMPLETED`), agen **Deployer** (`Sora · Deployer`) melakukan pre-flight check, merangkum `CHANGELOG.md`, membersihkan `docs/improvements/` (tanpa menghapus catatan mentah aktif!), bump versi, tag, dan push.
+
+Lihat [HARNESS_SCHEMA.md](./HARNESS_SCHEMA.md) untuk kontrak JSON lengkap antara CLI dan **IMDO Herdr Harness**.
 
 ---
 
@@ -53,12 +57,15 @@ Semua data dummy yang dibuat selama pengujian di Track B atau Track C **wajib di
 
 | Perintah | Keterangan |
 | :--- | :--- |
-| `/discuss <topik>` | Memulai sesi analisis dengan Lead System Analyst |
-| `/improvements <topik>` | Membuat PRD, Master Tracker, dan semua Sub-Tasks |
-| `/list-tasks` | Melihat tabel seluruh task aktif dan progresnya |
+| `/notes add <catatan>` | Tambah catatan mentah baru ke `.imdo/notes.json` |
+| `/notes list` | Tampilkan semua catatan mentah dan status triase |
+| `/discuss <Nxx|topik>` | Analisis + buat pertanyaan opsi jawaban (`A/B/C`) di `.imdo/discussions.json` |
+| `/improvements <Dxx|topik>` | Membuat PRD, Master Tracker, dan Sub-Tasks dari opsi terpilih |
+| `/list-tasks` | Melihat notes, opsi menunggu user, worker roster, dan daftar task aktif |
 | `/do` | Menjalankan pasangan Track A + B berikutnya pada topik aktif pertama |
 | `/do <topik>` | Menjalankan pasangan berikutnya khusus untuk topik tertentu (mis. `/do auth`) |
 | `/do <task-id>` | Menjalankan 1 task spesifik saja secara terisolasi (mis. `/do A02`) |
-| `/release` | Menghapus `docs/` dan merangkum perubahan sesuai tanggal ke `CHANGELOG.md` (Frontend / Backend / Monorepo) |
-| `/release-publish` | Menjalankan `/release` + membuat versi baru child (`v2.x` → `v2.(x+1)`), commit, tag & push |
-| `/release-publish-mayor` | Menjalankan `/release` + membuat versi baru parent (`v2.x` → `v3.0`), commit, tag & push |
+| `/deployer` | Mengaktifkan agen Deployer untuk pre-flight check & memilih mode rilis |
+| `/release` | Bersihkan `docs/improvements/` (notes aktif aman) & update `CHANGELOG.md` |
+| `/release-publish` | `/release` + bump versi child (`v2.x` → `v2.(x+1)`), commit, tag & push |
+| `/release-publish-mayor` | `/release` + bump versi parent (`v2.x` → `v3.0`), commit, tag & push |

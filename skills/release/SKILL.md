@@ -94,11 +94,15 @@ Periksa struktur direktori root proyek untuk menentukan target dan format `CHANG
 
 ---
 
-### Step 4: Hapus Folder `docs/`
-1. Pastikan seluruh poin penting dari `docs/improvements/` dan `docs/` sudah tertulis rapi di `CHANGELOG.md`.
-2. Hapus `docs/improvements/` (dan seluruh isi `docs/` yang merupakan dokumen sementara/improvement).
-   - Jalankan penghapusan secara bersih (`rm -rf docs/` jika seluruh `docs/` memang ditujukan untuk dibersihkan saat rilis; pastikan tidak ada file non-docs yang ikut terhapus).
-3. Verifikasi dengan `ls` bahwa folder `docs/` sudah tidak ada di working tree.
+### Step 4: Bersihkan `docs/improvements/` (Wajib Lindungi Notes Aktif!)
+1. Pastikan seluruh poin penting dari `docs/improvements/` sudah tertulis rapi di `CHANGELOG.md`.
+2. **ATURAN PROTEKSI**: **JANGAN** jalankan `rm -rf docs/` bila ada catatan mentah/diskusi aktif!
+   - Hapus `docs/improvements/` (dokumen PRD/tracker/task yang sudah selesai dirilis).
+   - Hapus file di `docs/discussions/` yang sudah berstatus `planned`/`done` (terkait rilis ini).
+   - **PERTAHANKAN** `docs/notes/` dan `.imdo/notes.json` yang masih berstatus `raw`, `discussing`, atau `decided`, serta `.imdo/workers.json` dan `.imdo/state.json`.
+   - Jika folder `docs/` sudah benar-benar kosong setelah pembersihan, hapus folder kosong `docs/`.
+3. Perbarui `.imdo/state.json` (jika ada): catat `current_version`, tambahkan entry baru ke `releases`, dan tandai note berstatus `planned` dari topik yang baru dirilis menjadi `done`.
+4. Verifikasi dengan `ls` bahwa artefak improvement sementara sudah bersih dan `CHANGELOG.md` utuh.
 
 ---
 

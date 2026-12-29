@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 $ScriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { "" }
 
 $Global = $false
@@ -19,7 +19,7 @@ for ($i = 0; $i -lt $args.Count; $i++) {
 }
 
 $RepoUrl = "https://github.com/glorianbeda/imdo-skills.git"
-$Skills = @("discuss", "improvements", "list-tasks", "do", "release", "release-publish", "release-publish-mayor", "ui-ux-pro-max")
+$Skills = @("notes", "discuss", "improvements", "list-tasks", "do", "deployer", "release", "release-publish", "release-publish-mayor", "ui-ux-pro-max")
 
 Write-Host ""
 Write-Host "🚀 Antigravity Workflow Skills Installer (Windows)" -ForegroundColor Cyan
@@ -80,13 +80,15 @@ try {
     Write-Host "✅ Semua skills berhasil diinstall di: $DestBase" -ForegroundColor Green
     Write-Host ""
     Write-Host "💡 Cara pakai:" -ForegroundColor Cyan
-    Write-Host "   /discuss <topik>      -> Analisis sistem & arsitektur"
-    Write-Host "   /improvements <topik> -> Buat PRD & Dual-Track Tasks"
-    Write-Host "   /list-tasks           -> Monitor progres task"
-    Write-Host "   /do                     -> Eksekusi task paralel (Frontend + Backend)"
-    Write-Host "   /release                -> Hapus docs/ & buat CHANGELOG.md sesuai tanggal"
-    Write-Host "   /release-publish        -> Publish versi minor baru (v2.x -> v2.(x+1))"
-    Write-Host "   /release-publish-mayor  -> Publish versi major/parent baru (v2.x -> v3.0)"
+    Write-Host "   /notes add <catatan>  -> Simpan catatan mentah ke .imdo/notes.json"
+    Write-Host "   /discuss <Nxx|topik>  -> Analisis + opsi jawaban A/B/C yang bisa dipilih"
+    Write-Host "   /improvements <Dxx>   -> Buat PRD & Dual-Track Tasks"
+    Write-Host "   /list-tasks           -> Monitor notes, worker & progres task"
+    Write-Host "   /do                   -> Eksekusi task paralel (Frontend + Backend)"
+    Write-Host "   /deployer             -> Agen Deployer (pre-flight & mode rilis)"
+    Write-Host "   /release              -> Bersihkan docs/improvements/ & update CHANGELOG.md"
+    Write-Host "   /release-publish      -> Publish versi minor baru (v2.x -> v2.(x+1))"
+    Write-Host "   /release-publish-mayor-> Publish versi major/parent baru (v2.x -> v3.0)"
     Write-Host ""
 }
 finally {

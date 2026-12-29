@@ -10,12 +10,14 @@ Repository ini berisi **Dual-Track Improvements Workflow** lengkap (`/discuss` �
 
 | Skill | Perintah / Trigger | Fungsi Utama |
 | :--- | :--- | :--- |
-| **System Analyst** | `/discuss <topik>` | Brainstorming teknis & analisis arsitektur terstruktur (FR/NFR, Mermaid diagram, edge cases, trade-offs) sebelum menulis kode. |
-| **Dual-Track Planner** | `/improvements <topik>` | Menghasilkan PRD, Master Tracker, dan Sub-Tasks terpisah ke **Track A (Frontend)**, **Track B (Backend)**, & **Track C (Verification)** dengan ID unik per hari. |
-| **Task Inspector** | `/list-tasks` | Menampilkan progres task aktif (`🟡 PENDING`, `🔵 IN PROGRESS`, `🟢 COMPLETED`) dengan persentase dan link langsung. |
-| **Parallel Executor** | `/do`, `/do <topik>`, `/do <ID>` | Mengeksekusi Track A & Track B **secara paralel** dalam batasan topik yang sama, lengkap dengan file locking multi-terminal. |
-| **Release Manager** | `/release` | Menghapus folder `docs/`, merangkum perubahan sesuai tanggal ke `CHANGELOG.md` (Frontend / Backend / Monorepo), dan memastikan `CHANGELOG.md` ter-track di repo. |
-| **Release Publisher** | `/release-publish`, `/release-publish-mayor` | Menjalankan `/release` lalu membuat versi baru (`v2.x` bertambah pada `/release-publish`, atau parent `v3.0` pada `/release-publish-mayor`), commit, tag, dan push. |
+| **Notes Inbox** | `/notes`, `/notes add <catatan>` | Menyimpan catatan mentah perbaikan ke `.imdo/notes.json` dengan status triase (`raw` → `discussing` → `decided` → `planned` → `done`). |
+| **System Analyst** | `/discuss <Nxx|topik>` | Analisis arsitektur + **pertanyaan opsi jawaban (`A/B/C` + `Recommended`)** tersimpan di `.imdo/discussions.json` agar bisa dipilih via CLI maupun **Herdr Harness**. |
+| **Dual-Track Planner** | `/improvements <Dxx|topik>` | Membaca opsi terpilih dari `/discuss`, lalu menghasilkan PRD, Master Tracker, dan Sub-Tasks **Track A (FE)**, **Track B (BE)**, & **Track C (Verify)** dengan ID unik per hari. |
+| **Task Inspector** | `/list-tasks` | Menampilkan notes, diskusi menunggu pilihan, worker roster, dan progres task aktif (`🟡 PENDING`, `🔵 IN PROGRESS`, `🟢 COMPLETED`). |
+| **Parallel Executor** | `/do`, `/do <topik>`, `/do <ID>` | Mengeksekusi Track A & Track B **secara paralel** dengan file locking & sinkronisasi status worker ke `.imdo/state.json`. |
+| **Deployer Agent** | `/deployer` | Agen khusus rilis: pre-flight check, pilih mode rilis, sinkronisasi versi ke `.imdo/state.json`, dan lindungi raw notes aktif. |
+| **Release Manager** | `/release` | Membersihkan `docs/improvements/` (catatan aktif aman!), merangkum perubahan sesuai tanggal ke `CHANGELOG.md`, dan memastikan ter-track di git. |
+| **Release Publisher** | `/release-publish`, `/release-publish-mayor` | Menjalankan `/release` lalu bump versi (`v2.x` → `v2.(x+1)` atau `v3.0`), commit, tag, dan push. |
 | **UI/UX Pro Max** | Otomatis saat desain UI | Database lokal & generator design system (`search.py`, `design_system.py`) untuk mencegah tampilan generik / AI-slop. |
 
 ---
@@ -24,16 +26,17 @@ Repository ini berisi **Dual-Track Improvements Workflow** lengkap (`/discuss` �
 
 ```mermaid
 flowchart LR
-    A["💡 Ide / Kebutuhan"] --> B["/discuss &lt;topik&gt;<br/>Lead System Analyst"]
-    B --> C["/improvements &lt;topik&gt;<br/>PRD + Master Tracker + Tasks"]
-    C --> D["/list-tasks<br/>Cek Antrean & Progres"]
-    D --> E["/do<br/>Eksekusi Paralel"]
-    E --> F["Track A: Frontend Architect"]
-    E --> G["Track B: Backend Engineer"]
-    F --> H["Track C: E2E &amp; Verification"]
+    N["📝 /notes<br/>Raw Notes Inbox"] --> B["/discuss &lt;Nxx&gt;<br/>Lead System Analyst"]
+    B --> O["🎛️ Pilih Opsi A/B/C<br/>(CLI / Herdr Harness)"]
+    O --> C["/improvements &lt;Dxx&gt;<br/>PRD + Master Tracker + Tasks"]
+    C --> D["/list-tasks<br/>Kanban &amp; Worker Queue"]
+    D --> E["/do<br/>Parallel Workers"]
+    E --> F["Track A: Frontend"]
+    E --> G["Track B: Backend"]
+    F --> H["Track C: Verifier"]
     G --> H
     H --> I["🟢 ALL TASKS COMPLETED"]
-    I --> J["/release | /release-publish<br/>Hapus docs/ &amp; Update CHANGELOG.md"]
+    I --> J["🚀 /deployer · /release-publish<br/>Bump Version + CHANGELOG + Tag"]
 ```
 
 ---

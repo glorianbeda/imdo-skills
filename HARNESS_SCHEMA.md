@@ -1,0 +1,185 @@
+# IMDO Harness State Schema (`.imdo/`)
+
+Dokumen ini mendefinisikan kontrak data JSON di folder `.imdo/` pada root proyek agar **IMDO Skills (CLI)** dan **IMDO Herdr Harness (Desktop UI)** selalu sinkron secara real-time tanpa konflik.
+
+## Struktur Folder `.imdo/`
+
+```text
+.imdo/
+├── notes.json         # Catatan mentah pengguna & status triase
+├── discussions.json   # Hasil /discuss beserta opsi jawaban A/B/C & pilihan user
+├── workers.json       # Daftar worker/agent dengan nama custom, peran, dan jumlah
+└── state.json         # Snapshot pipeline n8n, versi rilis, dan riwayat deploy
+```
+
+## 1. `.imdo/notes.json`
+```json
+{
+  "version": 1,
+  "notes": [
+    {
+      "id": "N01",
+      "title": "Export laporan transaksi",
+      "body": "Catatan mentah untuk perbaikan...",
+      "priority": "high",
+      "tags": ["export"],
+      "status": "raw | discussing | decided | planned | done",
+      "discussion_id": "D01",
+      "topic_slug": "export-laporan",
+      "created_at": "2026-12-30T02:30:00+07:00",
+      "updated_at": "2026-12-30T02:30:00+07:00"
+    }
+  ]
+}
+```
+
+## 2. `.imdo/discussions.json`
+```json
+{
+  "version": 1,
+  "discussions": [
+    {
+      "id": "D01",
+      "note_id": "N01",
+      "topic": "Export Laporan Transaksi",
+      "slug": "export-laporan",
+      "status": "awaiting_user | decided | planned",
+      "summary": "Ringkasan analisis sistem.",
+      "affected_areas": ["frontend", "backend"],
+      "questions": [
+        {
+          "id": "Q1",
+          "prompt": "Pilih arsitektur export?",
+          "category": "architecture",
+          "options": [
+            {
+              "key": "A",
+              "label": "Sync Streaming",
+              "description": "Langsung stream file dari server.",
+              "pros": "Sederhana & cepat",
+              "cons": "Batas < 10rb baris",
+              "recommended": true
+            }
+          ],
+          "selected": "A",
+          "custom_note": ""
+        }
+      ],
+      "created_at": "2026-12-30T02:35:00+07:00",
+      "updated_at": "2026-12-30T02:36:00+07:00"
+    }
+  ]
+}
+```
+
+## 3. `.imdo/workers.json`
+```json
+{
+  "version": 1,
+  "workers": [
+    {
+      "id": "w-analyst",
+      "name": "Vex",
+      "role": "analyst",
+      "track": "discuss",
+      "label": "Lead Analyst",
+      "command": ["agy"],
+      "status": "idle",
+      "current_task": null,
+      "current_title": null,
+      "terminal": null,
+      "color": "#a78bfa"
+    },
+    {
+      "id": "w-fe-1",
+      "name": "Kael",
+      "role": "worker",
+      "track": "A",
+      "label": "Frontend Architect",
+      "command": ["agy"],
+      "status": "idle",
+      "current_task": null,
+      "current_title": null,
+      "terminal": null,
+      "color": "#22d3ee"
+    },
+    {
+      "id": "w-be-1",
+      "name": "Nora",
+      "role": "worker",
+      "track": "B",
+      "label": "Backend Engineer",
+      "command": ["agy"],
+      "status": "idle",
+      "current_task": null,
+      "current_title": null,
+      "terminal": null,
+      "color": "#facc15"
+    },
+    {
+      "id": "w-verify-1",
+      "name": "Raka",
+      "role": "verifier",
+      "track": "C",
+      "label": "Lead Verifier",
+      "command": ["agy"],
+      "status": "idle",
+      "current_task": null,
+      "current_title": null,
+      "terminal": null,
+      "color": "#fb7185"
+    },
+    {
+      "id": "w-deployer",
+      "name": "Sora",
+      "role": "deployer",
+      "track": "deploy",
+      "label": "Release Deployer",
+      "command": ["agy"],
+      "status": "idle",
+      "current_task": null,
+      "current_title": null,
+      "terminal": null,
+      "color": "#a3e635"
+    }
+  ]
+}
+```
+
+## 4. `.imdo/state.json`
+```json
+{
+  "version": 1,
+  "current_version": "v1.0",
+  "pipeline": {
+    "raw_note": "idle",
+    "discuss": "idle",
+    "options": "idle",
+    "planner": "idle",
+    "track_a": "idle",
+    "track_b": "idle",
+    "track_c": "idle",
+    "deployer": "idle"
+  },
+  "events": [
+    {
+      "at": "2026-12-30T02:40:00+07:00",
+      "worker": "Kael",
+      "node": "track_a",
+      "task": "A01",
+      "status": "working",
+      "message": "Memulai implementasi UI export"
+    }
+  ],
+  "releases": []
+}
+```
+
+## 5. Sinkronisasi Kanban dengan `docs/improvements/`
+Harness membaca task langsung dari `docs/improvements/YYYY-MM-DD_improvements/tasks/*.md` dan memetakan kolom Kanban secara otomatis:
+- **Notes**: `.imdo/notes.json` (`status: "raw"`)
+- **Discuss**: `.imdo/discussions.json` (`status: "awaiting_user"`) + notes (`discussing`)
+- **Ready / Todo**: task `Axx` / `Bxx` (`🟡 PENDING`) + discussions (`decided`)
+- **In Progress**: task `Axx` / `Bxx` (`🔵 IN PROGRESS`)
+- **Verify (C)**: task `Cxx` (`🟡 PENDING` / `🔵 IN PROGRESS`)
+- **Done / Deploy**: task (`🟢 COMPLETED`) & rilis terbaru dari **Deployer**

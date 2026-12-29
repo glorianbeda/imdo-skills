@@ -72,13 +72,14 @@ When the user types `/do`, `/do [topic]`, or `/do [task-id]`, this skill execute
      5. **Identifikasi Master Tracker**:
         - Temukan Master Tracker (`tasks/00-master-tracker-*.md`) yang mendaftarkan `${TARGET_ID}` agar update status tersinkronisasi dengan benar.
 
-### Step 1.5: Atomic Claim & Task Locking (Pencegahan Tabrakan Mutlak)
+### Step 1.5: Atomic Claim, Worker Assignment & Task Locking
 Sebelum agen atau subagent mulai mengedit kode:
-1. Buat lock file di `tasks/.locks/<task-id>.lock` berisi timestamp ISO dan ID sesi:
-   `echo "$(date -Iseconds) | session:${CONVERSATION_ID}" > tasks/.locks/<task-id>.lock`
-2. Segera perbarui status task tersebut di file task markdown (`tasks/<task-id>-*.md`) dan tabel Master Tracker terkait (`tasks/00-master-tracker-*.md`) menjadi:
+1. Buat lock file di `tasks/.locks/<task-id>.lock` berisi timestamp ISO, nama worker, dan ID sesi:
+   `echo "$(date -Iseconds) | worker:${WORKER_NAME} | session:${CONVERSATION_ID}" > tasks/.locks/<task-id>.lock`
+2. Jika terdapat `.imdo/workers.json` / `.imdo/state.json`, tandai worker yang menjalankan task ini sebagai `working` (dengan `current_task: "<task-id>"`, `current_title`, `updated_at`) sehingga panel **Workers** dan **n8n Pipeline Graph** di Herdr Harness menampilkan progres secara langsung.
+3. Segera perbarui status task tersebut di file task markdown (`tasks/<task-id>-*.md`) dan tabel Master Tracker terkait (`tasks/00-master-tracker-*.md`) menjadi:
    `🔵 IN PROGRESS`
-3. Dengan demikian, jika sesi terminal lain menjalankan `/do` beberapa detik kemudian, sesi tersebut akan langsung melihat task ini sebagai `IN PROGRESS` dan melompat ke task berikutnya tanpa tabrakan.
+4. Dengan demikian, jika sesi terminal lain menjalankan `/do` beberapa detik kemudian, sesi tersebut akan langsung melihat task ini sebagai `IN PROGRESS` dan melompat ke task berikutnya tanpa tabrakan.
 
 ### Step 2: Eksekusi Tugas Terisolasi (Dual-Agent atau Single-Agent Sesuai Target)
 - **Jika Menjalankan Pasangan Kasus A/B (Track A + Track B paralel)**:
@@ -116,9 +117,11 @@ Jika eksekusi task melibatkan pengujian / verifikasi langsung yang membuat data 
    - **Hanya hapus data uji yang dibuat**: Penghapusan HANYA boleh menargetkan ID spesifik atau path file yang dicatat saat pembuatan test.
    - **DILARANG KERAS MENGHAPUS DATA LAIN**: Dilarang keras melakukan `truncate`, query `DELETE FROM <table>` tanpa ID spesifik, atau wildcard file deletion (`rm -rf`) pada direktori bersama.
 
-### Step 4: Laporan Ringkas & Pause (Tunggu Instruksi Lanjutan)
+### Step 4: Laporan Ringkas, Sync Harness & Pause
 Laporkan kepada pengguna:
-- Task apa yang baru saja diselesaikan (dengan link markdown file).
+- Task apa yang baru saja diselesaikan (dengan link markdown file) dan worker yang mengerjakannya.
 - Rangkuman perubahan yang dilakukan.
-- Task apa yang berikutnya pending atau sedang dikerjakan sesi lain dalam antrean.
+- Perbarui `.imdo/state.json` (set worker kembali ke `idle` / `done`, catat `last_task`, `completed_at`, dan update node `track_a` / `track_b` / `track_c`).
+- Task apa yang berikutnya pending atau sedang dikerjakan worker lain dalam antrean.
+- Jika seluruh task pada topik ini (termasuk `Track C`) sudah `🟢 COMPLETED`, beri tahu pengguna untuk menjalankan **Deployer** (`/deployer`, `/release`, `/release-publish`, atau `/release-publish-mayor`) untuk merilis & memperbarui versi.
 - Beri tahu pengguna bahwa mereka dapat mengetik `/do` lagi untuk melanjutkan ke task/pasangan berikutnya, atau me-review hasil saat ini.

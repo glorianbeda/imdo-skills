@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_URL="https://github.com/glorianbeda/imdo-skills.git"
-SKILLS=("discuss" "improvements" "list-tasks" "do" "release" "release-publish" "release-publish-mayor" "ui-ux-pro-max")
+SKILLS=("notes" "discuss" "improvements" "list-tasks" "do" "deployer" "release" "release-publish" "release-publish-mayor" "ui-ux-pro-max")
 
 MODE="project"
 TARGET_DIR="$(pwd)"
@@ -155,12 +155,14 @@ for skill in "${SKILLS[@]}"; do
 done
 echo ""
 echo "💡 Cara pakai di Antigravity / AI Agent:"
-echo "   1. /discuss <topik>      -> Analisis sistem & arsitektur sebelum ngoding"
-echo "   2. /improvements <topik> -> Buat PRD, Master Tracker, dan Sub-Tasks (A/B/C)"
-echo "   3. /list-tasks           -> Lihat progres & daftar task aktif"
-echo "   4. /do                     -> Eksekusi task paralel (Frontend + Backend)"
-echo "   5. /release                -> Hapus docs/ & buat CHANGELOG.md sesuai tanggal"
-echo "   6. /release-publish        -> Publish versi minor baru (v2.x -> v2.(x+1))"
-echo "   7. /release-publish-mayor  -> Publish versi major/parent baru (v2.x -> v3.0)"
-echo "   8. ui-ux-pro-max           -> Referensi UI/UX design system & anti-AI-slop"
+echo "   1. /notes add <catatan>  -> Simpan catatan mentah ke .imdo/notes.json"
+echo "   2. /discuss <Nxx|topik>  -> Analisis + opsi jawaban A/B/C yang bisa dipilih"
+echo "   3. /improvements <Dxx>   -> Buat PRD, Master Tracker, dan Sub-Tasks (A/B/C)"
+echo "   4. /list-tasks           -> Lihat notes, opsi pending, worker, & daftar task"
+echo "   5. /do                   -> Eksekusi task paralel (Frontend + Backend)"
+echo "   6. /deployer             -> Agen Deployer (pre-flight & pilih mode rilis)"
+echo "   7. /release              -> Bersihkan docs/improvements/ & update CHANGELOG.md"
+echo "   8. /release-publish      -> Publish versi minor baru (v2.x -> v2.(x+1))"
+echo "   9. /release-publish-mayor-> Publish versi major/parent baru (v2.x -> v3.0)"
+echo "  10. ui-ux-pro-max         -> Referensi UI/UX design system & anti-AI-slop"
 echo ""

@@ -20,6 +20,18 @@ Berbeda dari diskusi teks terbuka yang membingungkan, `/discuss` **WAJIB menguba
 - **Context Awareness**: Baca struktur, stack, konvensi, dan file terkait proyek sebelum membuat opsi jawaban agar opsi benar-benar realistis dan sesuai arsitektur proyek.
 - **Keep Options Actionable**: Setiap pertanyaan harus punya **2–4 opsi yang kontras dan jelas trade-off-nya**, dengan tepat **1 opsi bertanda `(Recommended)`** beserta alasan singkat.
 
+### Aturan Bahasa Pertanyaan & Opsi (WAJIB — To the Point & Tetap Detail)
+- **Tulis dengan bahasa sehari-hari yang langsung ke inti**, sehingga user non-teknis pun langsung paham **apa bedanya** tiap opsi dan **apa dampaknya** ke produk.
+- **Tetap pertahankan semua detail penting** (angka, batasan, perilaku nyata, kelebihan, kekurangan, risiko, dan kapan dipakai) — *jangan dibuat terlalu singkat/kabur*.
+- **Pisahkan jargon internal**:
+  - ❌ **Dilarang** menaruh nama file (`bot.rs`, `PlayerSeat.svelte`), nama fungsi/variabel (`critical_threat`, `pass_budget`, `SeatSnapshot`), atau istilah teori rumit (`Tuned Heuristic`, `Monte-Carlo Rollout`) di judul, pertanyaan, maupun deskripsi opsi.
+  - ✅ Jika konteks teknis memang penting bagi developer/implementor, taruh terpisah di field opsional **`technical_note`** (di luar teks utama yang dibaca user).
+- **Contoh perbandingan**:
+  - ❌ *Buruk*: `"Tuned Heuristic + Fix Bug Kritis — perbaiki bug self-Kebakaran [2], turunkan pass_budget, ubah threshold Endgame <=4."`
+  - ✅ *Benar*: `"Rapikan Perilaku Dasar Bot (Cepat & Aman) — cegah bot buang kartu 2 secara sia-sia, bikin bot lebih hemat menyimpan Q/K/A/2 di awal-tengah ronde, dan hentikan kebiasaan mengejar lawan saat tidak menguntungkan."`
+  - ❌ *Buruk*: `"Kirim avatar_url & equipped_border_id pada SeatSnapshot dan render di PlayerSeat.svelte."`
+  - ✅ *Benar*: `"Tampilkan Foto Profil & Bingkai di Meja + Ruang Tunggu — foto dan bingkai milik pemain ikut muncul di kursi meja saat main (tanpa mengganggu lingkaran timer) dan di slot ruang tunggu sebelum mulai."`
+
 ---
 
 ## 2. Input & Note Linkage

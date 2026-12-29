@@ -36,3 +36,8 @@ Setiap kali pengguna meminta pencatatan ide, analisis fitur, perbaikan terstrukt
 - **1 Domain / Modul = 1 File Test (`Append-First`)**: Sebelum membuat file test baru, cek direktori test proyek. Jika file test untuk domain/modul tersebut sudah ada, **WAJIB tambahkan test case baru di file tersebut** (`append`) dan dilarang membuat file test baru per task/bugfix.
 - **No UI-Cosmetic Tests**: Dilarang membuat unit/feature test untuk perubahan CSS, styling, layout, atau markup statis murni. Verifikasi UI cukup melalui build/typecheck/linter dan cek visual.
 - **Core / Critical Suite Gate**: Fokuskan automated test pada business logic, auth/security, payment/concurrency, API contract, dan migrasi data. Jalankan suite inti proyek sesuai tech stack sebelum menandai task selesai.
+
+## 4. Inter-Worker Coordination & Conflict Guard
+- Sebelum mengedit file, periksa `.imdo/claims.json` dan `tasks/.locks/`.
+- **Dilarang menimpa file yang sedang diklaim worker lain**. Jika terjadi bentrokan/overlap: tunggu (`blocked`), catat konflik ke `.imdo/conflicts.json`, dan kirim notifikasi/opsi penyelesaian (`WAIT` / `SPLIT` / `MERGE`) ke user untuk bahan `/discuss`.
+- Lepaskan klaim file dan lockfile segera setelah task selesai (`🟢 COMPLETED`).

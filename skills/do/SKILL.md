@@ -72,14 +72,27 @@ When the user types `/do`, `/do [topic]`, or `/do [task-id]`, this skill execute
      5. **Identifikasi Master Tracker**:
         - Temukan Master Tracker (`tasks/00-master-tracker-*.md`) yang mendaftarkan `${TARGET_ID}` agar update status tersinkronisasi dengan benar.
 
-### Step 1.5: Atomic Claim, Worker Assignment & Task Locking
+### Step 1.5: Atomic Claim, File-Overlap Guard & Task Locking
 Sebelum agen atau subagent mulai mengedit kode:
 1. Buat lock file di `tasks/.locks/<task-id>.lock` berisi timestamp ISO, nama worker, dan ID sesi:
    `echo "$(date -Iseconds) | worker:${WORKER_NAME} | session:${CONVERSATION_ID}" > tasks/.locks/<task-id>.lock`
-2. Jika terdapat `.imdo/workers.json` / `.imdo/state.json`, tandai worker yang menjalankan task ini sebagai `working` (dengan `current_task: "<task-id>"`, `current_title`, `updated_at`) sehingga panel **Workers** dan **n8n Pipeline Graph** di Herdr Harness menampilkan progres secara langsung.
-3. Segera perbarui status task tersebut di file task markdown (`tasks/<task-id>-*.md`) dan tabel Master Tracker terkait (`tasks/00-master-tracker-*.md`) menjadi:
+2. **Cek Klaim File Antar Worker (`.imdo/claims.json`)**:
+   - Sebelum menyentuh file apa pun, periksa apakah ada worker lain yang sedang memegang klaim `status: "active"` pada file/path yang sama atau tumpang tindih.
+   - **JIKA ADA KONFLIK / OVERLAP**:
+     - **DILARANG MENIMPA ATAU MENGEDIT FILE TERSEBUT**.
+     - Catat konflik baru ke `.imdo/conflicts.json` (`id: "CFxx"`, `status: "open"`, `kind: "file_overlap"`, `target`, `workers`, `tasks`, `summary`).
+     - Set status worker ini menjadi `blocked` (`waiting_on`) di `.imdo/workers.json`.
+     - **Hentikan langkah edit** dan kirim notifikasi/ringkasan jelas ke user beserta 3 opsi penyelesaian untuk didiskusikan via `/discuss`:
+       - `A)` Tunggu worker pemegang lock selesai terlebih dahulu (**WAIT**)
+       - `B)` Pecah file/modul agar terisolasi per track (**SPLIT**)
+       - `C)` Gabungkan kedua task ke 1 worker saja (**MERGE**)
+   - **JIKA AMAN (tidak ada overlap)**:
+     - Daftarkan daftar file yang akan diedit ke `.imdo/claims.json` (`status: "active"`).
+     - Setelah task selesai (`🟢 COMPLETED`), **WAJIB hapus klaim** task tersebut dari `.imdo/claims.json`.
+3. Jika terdapat `.imdo/workers.json` / `.imdo/state.json`, tandai worker yang menjalankan task ini sebagai `working` (dengan `current_task: "<task-id>"`, `current_title`, `updated_at`) sehingga panel **Workers** dan **n8n Pipeline Graph** di Herdr Harness menampilkan progres secara langsung.
+4. Segera perbarui status task tersebut di file task markdown (`tasks/<task-id>-*.md`) dan tabel Master Tracker terkait (`tasks/00-master-tracker-*.md`) menjadi:
    `🔵 IN PROGRESS`
-4. Dengan demikian, jika sesi terminal lain menjalankan `/do` beberapa detik kemudian, sesi tersebut akan langsung melihat task ini sebagai `IN PROGRESS` dan melompat ke task berikutnya tanpa tabrakan.
+5. Dengan demikian, jika sesi terminal lain menjalankan `/do` beberapa detik kemudian, sesi tersebut akan langsung melihat task & file lock ini dan tidak saling menimpa.
 
 ### Step 2: Eksekusi Tugas Terisolasi (Dual-Agent atau Single-Agent Sesuai Target)
 - **Jika Menjalankan Pasangan Kasus A/B (Track A + Track B paralel)**:

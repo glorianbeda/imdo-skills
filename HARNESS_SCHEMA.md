@@ -9,6 +9,8 @@ Dokumen ini mendefinisikan kontrak data JSON di folder `.imdo/` pada root proyek
 ├── notes.json         # Catatan mentah pengguna & status triase
 ├── discussions.json   # Hasil /discuss beserta opsi jawaban A/B/C & pilihan user
 ├── workers.json       # Daftar worker/agent dengan nama custom, peran, dan jumlah
+├── claims.json        # Daftar file/modul yang sedang diklaim aktif oleh tiap worker
+├── conflicts.json     # Log bentrokan file/task antar worker untuk didiskusikan user
 └── state.json         # Snapshot pipeline n8n, versi rilis, dan riwayat deploy
 ```
 
@@ -175,7 +177,44 @@ Dokumen ini mendefinisikan kontrak data JSON di folder `.imdo/` pada root proyek
 }
 ```
 
-## 5. Sinkronisasi Kanban dengan `docs/improvements/`
+## 5. `.imdo/claims.json` (File-Level Lock & Anti-Collision)
+```json
+{
+  "version": 1,
+  "claims": [
+    {
+      "task_id": "A01",
+      "worker": "Kael",
+      "track": "A",
+      "files": ["src/components/ExportModal.tsx", "src/pages/Reports.tsx"],
+      "status": "active",
+      "claimed_at": "2026-12-30T02:45:00+07:00"
+    }
+  ]
+}
+```
+
+## 6. `.imdo/conflicts.json` (Conflict Queue -> Bahan `/discuss`)
+```json
+{
+  "version": 1,
+  "conflicts": [
+    {
+      "id": "CF01",
+      "status": "open",
+      "kind": "file_overlap",
+      "target": "src/shared/api.ts",
+      "workers": ["Kael", "Nora"],
+      "tasks": ["A01", "B02"],
+      "summary": "Kael (Track A) dan Nora (Track B) sama-sama perlu mengubah src/shared/api.ts.",
+      "resolution": null,
+      "created_at": "2026-12-30T02:46:00+07:00"
+    }
+  ]
+}
+```
+
+## 7. Sinkronisasi Kanban dengan `docs/improvements/`
 Harness membaca task langsung dari `docs/improvements/YYYY-MM-DD_improvements/tasks/*.md` dan memetakan kolom Kanban secara otomatis:
 - **Notes**: `.imdo/notes.json` (`status: "raw"`)
 - **Discuss**: `.imdo/discussions.json` (`status: "awaiting_user"`) + notes (`discussing`)

@@ -53,6 +53,20 @@ Periksa struktur direktori root proyek untuk menentukan target dan format `CHANG
 ---
 
 ### Step 3: Susun / Perbarui `CHANGELOG.md`
+
+#### 🚫 Aturan Wajib Gaya Bahasa Release Notes (General & Non-Teknis)
+Setiap entri di `CHANGELOG.md` (dan catatan rilis Git/tag) **WAJIB ditulis dengan bahasa umum yang mudah dipahami pengguna/tim non-teknis**:
+- **Fokus pada dampak & manfaat**: jelaskan *apa yang ditambah*, *apa yang diperbaiki*, atau *apa yang ditingkatkan*, bukan *bagaimana kode diubah*.
+- **DILARANG menyebut detail teknis internal**:
+  - ❌ Nama/path file (`app/Http/...`, `src/components/Modal.tsx`, `view_dashboard.js`)
+  - ❌ Nama fungsi, class, method, variable, kolom DB, regex, atau nomor baris
+  - ❌ ID task/PRD mentah (`A01`, `B03`, `D02`, `01-export-prd.md`) atau istilah refaktor internal kecuali benar-benar relevan bagi pengguna
+- **Contoh perbandingan**:
+  - ❌ *Buruk*: `Perbaikan pada file app/Services/ExportService.php dan src/components/ExportModal.tsx (A02/B01) untuk menambahkan try/catch dan debounce.`
+  - ✅ *Benar*: `Ekspor laporan kini lebih stabil saat menangani data berukuran besar dan mencegah unduhan ganda ketika tombol diklik berulang kali.`
+  - ❌ *Buruk*: `Update view_workers.js untuk filter array by activeMachine.`
+  - ✅ *Benar*: `Daftar worker aktif kini lebih rapi dan otomatis menyesuaikan mesin yang sedang dipilih.`
+
 1. Jika `CHANGELOG.md` belum ada, buat file baru di root repositori dengan header standar:
    ```markdown
    # Changelog
@@ -68,13 +82,13 @@ Periksa struktur direktori root proyek untuk menentukan target dan format `CHANG
    ## [v2.1] - 2026-12-08
 
    ### 🎨 Frontend
-   - **Nama Fitur / Perbaikan**: Ringkasan perubahan UI/komponen (referensi task/PRD jika relevan).
+   - **Ekspor Laporan Lebih Praktis**: Kini tersedia tombol ekspor langsung dengan filter periode dan indikator proses.
 
    ### ⚙️ Backend
-   - **Nama Fitur / Perbaikan**: Ringkasan perubahan API, service, atau database.
+   - **Unduhan Data Lebih Stabil**: Proses pembuatan laporan kini lebih cepat dan tahan terhadap lonjakan ukuran data.
 
    ### 🧪 Verification & Infra
-   - Ringkasan verifikasi E2E, linting, atau konfigurasi.
+   - Peningkatan keandalan sistem dan pengecekan menyeluruh sebelum rilis.
    ```
 
    **Format untuk Frontend-Only / Backend-Only:**
@@ -82,13 +96,13 @@ Periksa struktur direktori root proyek untuk menentukan target dan format `CHANG
    ## [v2.1] - 2026-12-08
 
    ### ✨ Added
-   - Fitur baru yang ditambahkan.
+   - Deskripsi singkat fitur baru yang langsung dirasakan pengguna.
 
    ### 🔄 Changed
-   - Peningkatan atau perubahan pada fitur eksisting.
+   - Deskripsi peningkatan alur atau tampilan tanpa menyebut detail file/kode.
 
    ### 🐛 Fixed
-   - Perbaikan bug atau regresi.
+   - Deskripsi masalah yang diperbaiki dalam bahasa umum.
    ```
    *(Untuk `/release` tanpa publish, gunakan `## [Unreleased] - YYYY-MM-DD`.)*
 

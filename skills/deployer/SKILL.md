@@ -15,6 +15,7 @@ Skill ini mengaktifkan peran **Deployer** (`Sora · Deployer` atau nama custom w
    - Periksa seluruh Master Tracker di `docs/improvements/`: pastikan topik yang akan dirilis berstatus `🟢 ALL TASKS COMPLETED` (tidak ada task `🟡 PENDING` atau `🔵 IN PROGRESS` yang tertinggal di topik tersebut).
    - Pastikan tidak ada lockfile aktif/stale di `tasks/.locks/`.
    - Periksa `git status`: beri tahu user bila ada perubahan yang belum terkait rilis atau konflik.
+   - **Audit Bahasa Release Notes (Wajib)**: Pastikan seluruh poin di `CHANGELOG.md` dan deskripsi tag ditulis dengan **bahasa umum (non-teknis)** yang menjelaskan apa yang ditambah/diperbaiki/ditingkatkan — **bukan** nama/path file, fungsi, class, atau ID task internal.
    - Jalankan smoke/build/lint check terakhir bila belum dijalankan Track C.
 2. **Release Mode Selection** (tawarkan opsi bila user hanya memanggil `/deployer`):
    - **A) Prepare Release (`/release`)** — Susun `CHANGELOG.md` (`[Unreleased]`), bersihkan `docs/improvements/` & discussion yang sudah `planned`/`done`, **pertahankan `docs/notes/` & `.imdo/notes.json` yang belum `done`**. Belum bump versi/tag.

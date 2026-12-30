@@ -135,6 +135,24 @@ Sebelum agen atau subagent mulai mengedit kode:
    - Perbarui `.imdo/claims.json` agar status claim menjadi `"blocked"` / `"interrupted"` (dengan `blocker_reason`) — **jangan** dihapus sebagai selesai!
    - Catat event ke `.imdo/state.json` `events` (`status: "blocked"` / `"interrupted"`) agar langsung muncul di **Kanban**, **Logs**, dan `/list-tasks`.
    - Di tabel Master Tracker, selalu letakkan status di **kolom Status tersendiri** dan **JANGAN** menulis kata `COMPLETED`/`DONE`/`SELESAI` di kolom deskripsi task yang belum selesai.
+2.5. **Verifier Auto-Spawn Follow-Up Task (WAJIB untuk Track C!)**:
+   - Jika **Track C (Verifier)** menemukan error, test gagal, atau kebutuhan perubahan/tambahan di **Track A (Frontend)** atau **Track B (Backend)** — **DILARANG** hanya menulis saran teks lalu berhenti pasif!
+   - Pindai angka ID tertinggi di folder `docs/improvements/YYYY-MM-DD_improvements/tasks/` lalu **otomatis buat file task baru** sesuai track yang harus memperbaiki:
+     - Frontend → `A<max_A+1>-task-fix-<slug>.md`
+     - Backend / API / DB / Test → `B<max_B+1>-task-fix-<slug>.md`
+     - (Jika ada temuan di keduanya, buat file `Axx` dan `Bxx` terpisah — **jangan dicampur**!)
+   - Header wajib di file task baru tersebut:
+     ```markdown
+     - **Track**: Track B (Backend Engineer)  # atau Track A
+     - **Status**: `🟡 PENDING`
+     - **Source Verifier Task**: <Cxx>
+     - **Follow-Up For**: <Cxx>
+     ```
+     Cantumkan path file + nomor baris exact, kriteria selesai, dan perintah verifikasi.
+   - Tambahkan baris task baru tersebut ke **Master Tracker terkait** (`00-master-tracker-*.md`) dengan status `` `🟡 PENDING` ``.
+   - Catat event ke `.imdo/state.json` `events` (`kind: "task"`, `worker: "<VerifierName>"`, `node: "track_c"`, `task: "<newID>"`, `status: "queued"`, `message: "Spawned <newID> from <Cxx> verification findings"`).
+   - Ubah status `<Cxx>` menjadi `⛔ BLOCKED` dengan `**Blocker**: Menunggu <newID> (<ringkasan singkat>)`, **lepas lockfile `<Cxx>.lock`** (agar tidak macet selamanya), set claim `<Cxx>` menjadi `blocked`, dan kembalikan status Verifier ke `idle` agar **Herdr Harness otomatis menugaskan `<newID>` ke worker Track A/B yang idle!**
+   - Saat worker Track A/B selesai mengerjakan `<newID>` (seluruh verifikasi lulus), ubah `<newID>` ke `🟢 COMPLETED`, **dan** jika tidak ada lagi follow-up terbuka untuk `<Cxx>`, kembalikan status `<Cxx>` dari `⛔ BLOCKED` → `🟡 PENDING` (siap re-verify!).
 3. **Jika 100% Lulus Verifikasi**:
    - Pastikan tidak ada file test baru yang duplikat untuk domain yang sama atau test kosmetik UI/CSS yang tertinggal (patuhi prinsip *1 Domain = 1 File Test*).
    - Hapus lock file: `rm -f tasks/.locks/<task-id>.lock`.

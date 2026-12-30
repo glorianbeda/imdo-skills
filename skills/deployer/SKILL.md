@@ -21,9 +21,10 @@ Skill ini mengaktifkan peran **Deployer** (`Sora · Deployer` atau nama custom w
    - **A) Prepare Release (`/release`)** — Susun `CHANGELOG.md` (`[Unreleased]`), bersihkan `docs/improvements/` & discussion yang sudah `planned`/`done`, **pertahankan `docs/notes/` & `.imdo/notes.json` yang belum `done`**. Belum bump versi/tag.
    - **B) Minor Publish (`/release-publish`)** — Semua langkah `/release` + bump versi minor (`v2.x` → `v2.(x+1)` atau `v2.1.0` → `v2.2.0`), update manifest (`package.json` / `composer.json` / `Cargo.toml` / `pyproject.toml`), commit, annotated tag, push.
    - **C) Major Publish (`/release-publish-mayor`)** — Semua langkah `/release` + bump versi major (`v2.x` → `v3.0` atau `v2.4.1` → `v3.0.0`), update manifest, commit, annotated tag, push.
-3. **Sync State ke Herdr Harness (`.imdo/state.json`)**:
+3. **Sync State & Auto-Reset Workers ke Herdr Harness (`.imdo/state.json`)**:
    - Catat versi baru, timestamp rilis, mode (`prepare` / `minor` / `major`), commit SHA, dan ringkasan ke `.imdo/state.json` di field `releases` dan `current_version`.
    - Tandai node `deployer` pada pipeline menjadi `completed` (atau `blocked` bila pre-flight gagal).
+   - Setelah versi baru tercatat di `.imdo/state.json`, **Herdr Harness otomatis menyegarkan konteks (`/clear`) seluruh worker idle** agar sesi berikutnya mulai bersih.
 
 ---
 

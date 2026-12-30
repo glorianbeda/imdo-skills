@@ -19,10 +19,11 @@ Setiap kali pengguna meminta pencatatan ide, analisis fitur, perbaikan terstrukt
      - **Track B (Backend)**: Hanya menyentuh file backend/database/routes/tests dengan arsitektur bersih (Slim Controller, Validation, Domain Service).
      - **Track C (Verification)**: Pengujian terintegrasi, linting/formatting, zero-regression check, dan pembersihan data uji pasca-test.
 3. **`/list-tasks`**:
-   - Tampilkan ringkasan notes, diskusi yang menunggu pilihan, worker roster, dan status seluruh task aktif (`🟡 PENDING`, `🔵 IN PROGRESS`, `🟢 COMPLETED`) menggunakan natural numeric sort.
+   - Tampilkan ringkasan notes, diskusi yang menunggu pilihan, worker roster, lock/stale lock, unreleased `.imdo/claims.json`, dan status seluruh task aktif lintas **semua** folder `docs/improvements/*_improvements/` (`🟡 PENDING`, `🔵 IN PROGRESS`, `⛔ BLOCKED`, `⚠️ INTERRUPTED`, `🟢 COMPLETED`) menggunakan natural numeric sort.
 4. **`/do` / `/do <topic>` / `/do <task-id>`**:
    - Eksekusi task step-by-step secara paralel (**Track A** + **Track B** bersamaan via subagent) dalam batasan topik Master Tracker yang sama (**Topic-First Boundary**).
-   - Terapkan atomic lock (`tasks/.locks/<task-id>.lock`), sync worker status ke `.imdo/state.json`, dan status `🔵 IN PROGRESS` sebelum edit kode, lalu ubah menjadi `🟢 COMPLETED` dan hapus lock setelah selesai.
+   - Terapkan atomic lock (`tasks/.locks/<task-id>.lock`), sync worker status ke `.imdo/state.json`, dan status `🔵 IN PROGRESS` sebelum edit kode. **Strict Completion Gate**: HANYA ubah menjadi `🟢 COMPLETED` dan lepas lock/claim setelah seluruh acceptance criteria & verifikasi benar-benar lulus tanpa blocker. Jika terhalang/terputus/gagal, WAJIB tandai `⛔ BLOCKED` atau `⚠️ INTERRUPTED` (dengan `**Blocker**: ...`) agar tetap muncul di tasks/Kanban.
+   - Untuk perbaikan ad-hoc / manual di luar `/do <id>` (mis. *"coba perbaiki"*), tautkan claim di `.imdo/claims.json` ke `task_id` terkait atau `ADHOC-<slug>` (`status: "active"`) dan jangan dilepas sebelum terverifikasi selesai.
    - Setelah Track A & B pada satu topik tuntas, jalankan Track C hingga Master Tracker berstatus `🟢 ALL TASKS COMPLETED`.
 5. **`/deployer`, `/release`, `/release-publish`, `/release-publish-mayor`**:
    - Gunakan peran **Deployer** untuk pre-flight check, ekstrak perubahan **hanya dari topik yang 100% selesai** sesuai tanggal ke `CHANGELOG.md`, bersihkan dokumen topik selesai (**WAJIB lindungi semua task `PENDING`/`IN PROGRESS`, `.imdo/notes.json`, & catatan aktif!**), sinkronkan versi ke `.imdo/state.json`, dan pastikan `CHANGELOG.md` ter-track di git.

@@ -111,9 +111,9 @@ Setiap entri di `CHANGELOG.md` (dan catatan rilis Git/tag) **WAJIB ditulis denga
 ### Step 4: Bersihkan HANYA Topik yang Sudah 100% Selesai (Lindungi Task Pending & Notes Aktif!)
 1. Pastikan seluruh poin dari topik yang **100% selesai (`🟢 ALL TASKS COMPLETED`)** sudah tertulis rapi di `CHANGELOG.md`.
 2. **ATURAN PROTEKSI MUTLAK — DILARANG menghapus task yang belum dikerjakan / belum selesai**:
-   - Periksa **setiap** `tasks/00-master-tracker-<slug>.md` satu per satu:
-     - ✅ **BOLEH dihapus & dimasukkan ke `CHANGELOG.md`**: hanya topik yang **seluruh** task-nya (`Axx`, `Bxx`, dan `Cxx`) sudah berstatus `🟢 COMPLETED` (`ALL TASKS COMPLETED`). Hapus hanya file PRD `<n>-<slug>-prd.md`, `tasks/00-master-tracker-<slug>.md`, dan file sub-task milik topik tersebut.
-     - ⛔ **WAJIB DIPERTAHANKAN (JANGAN dihapus & JANGAN dimasukkan ke `CHANGELOG.md`)**: seluruh PRD, Master Tracker, dan sub-task milik topik yang **masih memiliki** task `🟡 PENDING` atau `🔵 IN PROGRESS` (termasuk task yang masih di tahap `/improvements` dan belum disentuh sama sekali!).
+   - Periksa **setiap** `tasks/00-master-tracker-<slug>.md` di **seluruh** folder `docs/improvements/*_improvements/` satu per satu:
+     - ✅ **BOLEH dihapus & dimasukkan ke `CHANGELOG.md`**: hanya topik yang **seluruh** task-nya (`Axx`, `Bxx`, dan `Cxx`) sudah berstatus `🟢 COMPLETED` (`ALL TASKS COMPLETED`) secara konsisten di file task & Master Tracker, tanpa lock `.locks/`, tanpa claim aktif/blocked/interrupted di `.imdo/claims.json`, dan tanpa konflik `open`. Hapus hanya file PRD `<n>-<slug>-prd.md`, `tasks/00-master-tracker-<slug>.md`, dan file sub-task milik topik tersebut.
+     - ⛔ **WAJIB DIPERTAHANKAN (JANGAN dihapus & JANGAN dimasukkan ke `CHANGELOG.md`)**: seluruh PRD, Master Tracker, dan sub-task milik topik yang **masih memiliki** task `🟡 PENDING`, `🔵 IN PROGRESS`, `⛔ BLOCKED`, `⚠️ INTERRUPTED`, mismatch status, atau claim belum `released` (termasuk task yang masih di tahap `/improvements` dan belum disentuh sama sekali!).
    - **Folder `docs/improvements/YYYY-MM-DD_improvements/`** hanya boleh dihapus bila sudah kosong (seluruh topik di dalamnya sudah selesai dirilis).
    - **Hapus `docs/discussions/<file>.md`** hanya untuk topik yang seluruh task-nya sudah dirilis.
    - **PERTAHANKAN** `docs/notes/` dan `.imdo/notes.json` yang masih berstatus `raw`, `discussing`, `decided`, atau `planned` (yang task-nya belum tuntas), serta `.imdo/workers.json`, `.imdo/claims.json` aktif, dan `.imdo/state.json`.

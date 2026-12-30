@@ -1,6 +1,6 @@
 ---
 name: release-publish-mayor
-description: Publish a new major/parent release version (`v2.x` -> `v3.0`). Activates when the user types `/release-publish-mayor` (or `/release-publish-major`). Executes the full `/release` workflow (extract `docs/` to date-grouped `CHANGELOG.md` for Frontend/Backend/Monorepo, delete `docs/`, ensure `CHANGELOG.md` is tracked in git), bumps the parent/major version and resets minor to 0, commits, creates a git tag, and pushes to the repository.
+description: Publish a new major/parent release version (`v2.x` -> `v3.0`). Activates when the user types `/release-publish-mayor` (or `/release-publish-major`). Executes the full `/release` workflow (extract completed topics from `docs/` to date-grouped `CHANGELOG.md` for Frontend/Backend/Monorepo, clean ONLY 100% completed topics while preserving unfinished tasks/notes, ensure `CHANGELOG.md` is tracked in git), bumps the parent/major version and resets minor to 0, commits, creates a git tag, and pushes to the repository.
 ---
 
 # /release-publish-mayor - Publish Major / Parent Release Version (`v2.x` -> `v3.0`)
@@ -13,5 +13,5 @@ When the user types `/release-publish-mayor` (or `/release-publish-major`), exec
    - Determine the current version from git tags / `CHANGELOG.md` (`v<MAJOR>.<MINOR>`) and **increment the parent/major version while resetting child/minor to `0`**:
      - Example: `v2.4` -> `v3.0`, `v1.9` -> `v2.0` (if 3-part semver like `v2.4.1` is used, bump to `v3.0.0`; if no version exists yet, start at `v1.0` or `v2.0` if `v1.x` exists).
    - Write/update `CHANGELOG.md` with `## [v<MAJOR+1>.0] - YYYY-MM-DD` (promoting any `[Unreleased]` section, and highlighting any breaking changes if present).
-   - Delete `docs/`.
+   - Clean ONLY topics that are 100% `🟢 ALL TASKS COMPLETED` with zero locks/unreleased claims; preserve ALL `PENDING`/`IN PROGRESS`/`BLOCKED`/`INTERRUPTED` tasks and active notes.
    - Ensure `CHANGELOG.md` is not ignored by `.gitignore`, stage all release changes, commit (`chore(release): release <NEW_VERSION>`), create annotated git tag (`<NEW_VERSION>`), and push branch + tag to `origin` (if remote exists).

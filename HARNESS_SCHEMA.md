@@ -124,7 +124,7 @@ Dokumen ini mendefinisikan kontrak data JSON di folder `.imdo/` pada root proyek
 }
 ```
 
-## 5. `.imdo/claims.json` (File-Level Lock & Anti-Collision)
+## 5. `.imdo/claims.json` (File-Level Lock, Anti-Collision & Unfinished Work Guard)
 ```json
 {
   "version": 1,
@@ -133,13 +133,23 @@ Dokumen ini mendefinisikan kontrak data JSON di folder `.imdo/` pada root proyek
       "task_id": "A01",
       "worker": "Kael",
       "track": "A",
+      "title": "Implementasi UI export modal",
       "files": ["src/components/ExportModal.tsx", "src/pages/Reports.tsx"],
-      "status": "active",
-      "claimed_at": "2026-12-30T02:45:00+07:00"
+      "status": "active | blocked | interrupted | stale | released",
+      "blocker_reason": null,
+      "claimed_at": "2026-12-30T02:45:00+07:00",
+      "updated_at": "2026-12-30T02:45:00+07:00"
     }
   ]
 }
 ```
+
+> **Aturan Strict Completion & Visibility (Wajib)**:
+> - Setiap claim yang statusnya **bukan `released`** (`active`, `blocked`, `interrupted`, `stale`) dianggap **pekerjaan belum selesai** dan **wajib tetap muncul di Kanban / `/list-tasks`** (meskipun file task markdown tidak ada atau koneksi sempat terputus).
+> - Untuk perbaikan ad-hoc / manual di luar `/do <id>` (mis. user meminta *"coba perbaiki"* untuk mengatasi blocker), tautkan claim ke `task_id` terkait (mis. `C13` / `B08`) atau gunakan prefix `ADHOC-<slug>` lengkap dengan `title` dan `status: "active"`. Hanya ubah ke `released` / hapus setelah perbaikan & verifikasi lulus penuh.
+> - **Status task kanonis**: `🟡 PENDING`, `🔵 IN PROGRESS`, `⛔ BLOCKED`, `⚠️ INTERRUPTED`, `🟢 COMPLETED`.
+> - **Gerbang Selesai Mutlak**: DILARANG menulis `🟢 COMPLETED` sebelum semua acceptance criteria & verifikasi lulus tanpa blocker. Di tabel Master Tracker, letakkan status di **kolom Status tersendiri** (jangan menulis kata `COMPLETED`/`DONE`/`SELESAI` di kolom deskripsi task yang belum selesai).
+> - Harness juga menyimpan cache lokal `tasks-cache.json` (hanya di mesin Harness, tidak dikirim ke remote repo) agar daftar task tidak pernah kosong palsu saat koneksi SSH/remote terputus.
 
 ## 6. `.imdo/conflicts.json` (Conflict Queue -> Bahan `/discuss`)
 ```json
@@ -162,10 +172,10 @@ Dokumen ini mendefinisikan kontrak data JSON di folder `.imdo/` pada root proyek
 ```
 
 ## 7. Sinkronisasi Kanban dengan `docs/improvements/`
-Harness membaca task langsung dari `docs/improvements/YYYY-MM-DD_improvements/tasks/*.md` dan memetakan kolom Kanban secara otomatis:
+Harness memindai **seluruh** folder `docs/improvements/YYYY-MM-DD_improvements/tasks/*.md` (termasuk task belum selesai dari tanggal sebelumnya!), `tasks/.locks/*.lock` (deteksi stale > 30 menit), dan `.imdo/claims.json` lalu memetakan kolom Kanban secara otomatis:
 - **Notes**: `.imdo/notes.json` (`status: "raw"`)
 - **Discuss**: `.imdo/discussions.json` (`status: "awaiting_user"`) + notes (`discussing`)
-- **Ready / Todo**: task `Axx` / `Bxx` (`🟡 PENDING`) + discussions (`decided`)
-- **In Progress**: task `Axx` / `Bxx` (`🔵 IN PROGRESS`)
-- **Verify (C)**: task `Cxx` (`🟡 PENDING` / `🔵 IN PROGRESS`)
-- **Done / Deploy**: task (`🟢 COMPLETED`) & rilis terbaru dari **Deployer**
+- **Todo (A / B)**: task `Axx` / `Bxx` (`🟡 PENDING`) + discussions (`decided`)
+- **In Progress / Blocked**: task `Axx` / `Bxx` (`🔵 IN PROGRESS` / `⛔ BLOCKED` / `⚠️ INTERRUPTED`), lock stale/orphan, claim belum `released`, & sesi worker live yang belum punya task
+- **Verify (C)**: seluruh task `Cxx` yang belum `🟢 COMPLETED` (`PENDING` / `IN PROGRESS` / `BLOCKED` / `INTERRUPTED`)
+- **Done / Deploy**: task (`🟢 COMPLETED` secara konsisten di file & tracker tanpa lock/claim aktif) & rilis terbaru dari **Deployer**

@@ -12,8 +12,10 @@ Skill ini mengaktifkan peran **Deployer** (`Sora · Deployer` atau nama custom w
 ## 1. Tanggung Jawab Utama Deployer
 
 1. **Pre-Flight Readiness Check** (sebelum release/publish):
-   - Periksa seluruh Master Tracker di `docs/improvements/`: pastikan topik yang akan dirilis berstatus `🟢 ALL TASKS COMPLETED` (tidak ada task `🟡 PENDING` atau `🔵 IN PROGRESS` yang tertinggal di topik tersebut).
-   - Pastikan tidak ada lockfile aktif/stale di `tasks/.locks/`.
+   - Periksa **SELURUH** folder `docs/improvements/*_improvements/` (bukan hanya tanggal terbaru!): pastikan topik yang akan dirilis benar-benar berstatus `🟢 ALL TASKS COMPLETED` (tidak ada task `🟡 PENDING`, `🔵 IN PROGRESS`, `⛔ BLOCKED`, `⚠️ INTERRUPTED`, maupun mismatch status antara file task dan Master Tracker!).
+   - Pastikan tidak ada lockfile aktif/stale di `tasks/.locks/` **dan** tidak ada claim belum `released` di `.imdo/claims.json` maupun konflik `open` di `.imdo/conflicts.json`.
+   - **DILARANG** menganggap proyek "bersih / siap rilis" bila `docs/improvements/` kosong sementara `.imdo/claims.json`, `.locks/`, atau worker masih menyimpan tugas belum tuntas (atau koneksi/pembacaan status gagal).
+   - **Konfirmasi Wajib (Double Confirm)**: Sebelum menjalankan rilis, bump versi (`minor`/`major`), tag/push Git, atau deploy ke `DEV`/`PROD`, **WAJIB** tampilkan ringkasan target environment + mode + versi + status task/claim/lock dan minta konfirmasi eksplisit dari user terlebih dahulu (di Herdr Harness dijaga oleh popup 2-tahap `1/2 → 2/2`).
    - Periksa `git status`: beri tahu user bila ada perubahan yang belum terkait rilis atau konflik.
    - **Audit Bahasa Release Notes (Wajib)**: Pastikan seluruh poin di `CHANGELOG.md` dan deskripsi tag ditulis dengan **bahasa umum (non-teknis)** yang menjelaskan apa yang ditambah/diperbaiki/ditingkatkan — **bukan** nama/path file, fungsi, class, atau ID task internal.
    - Jalankan smoke/build/lint check terakhir bila belum dijalankan Track C.
@@ -40,7 +42,7 @@ Skill ini mengaktifkan peran **Deployer** (`Sora · Deployer` atau nama custom w
 ## 2. Proteksi Mutlak Task Belum Selesai, Notes & State
 
 - **JANGAN PERNAH** menghapus:
-  - Topik/PRD/Master Tracker/sub-task di `docs/improvements/` yang masih punya task **`🟡 PENDING`** atau **`🔵 IN PROGRESS`** (termasuk task yang baru dibuat di tahap `/improvements` dan belum disentuh!).
+  - Topik/PRD/Master Tracker/sub-task di `docs/improvements/` yang masih punya task **`🟡 PENDING`**, **`🔵 IN PROGRESS`**, **`⛔ BLOCKED`**, atau **`⚠️ INTERRUPTED`** (termasuk task yang baru dibuat di tahap `/improvements`, task lama dari tanggal sebelumnya, dan task yang masih tertahan blocker!).
   - `.imdo/` atau `docs/notes/` yang masih berisi catatan `raw`, `discussing`, `decided`, atau `planned` (yang task-nya belum tuntas).
 - Yang dibersihkan saat rilis **hanya**:
   - File PRD, Master Tracker, dan sub-task dari topik yang **100% `🟢 ALL TASKS COMPLETED`**

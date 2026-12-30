@@ -25,12 +25,15 @@ When the user types `/do`, `/do [topic]`, or `/do [task-id]`, this skill execute
 
 ## Execution Protocol
 
-### Step 1: Detect Active Improvement Directory, Locks, & Target Tasks
-1. Scan `docs/improvements/` untuk menemukan folder tracker aktif terbaru (contoh: `docs/improvements/YYYY-MM-DD_improvements/`).
-2. Pastikan direktori lock tersedia: `docs/improvements/<folder>/tasks/.locks/`.
-3. Pindai file lock aktif di `tasks/.locks/*.lock`:
+### Step 1: Detect Active Improvement Directories, Locks, Claims, & Target Tasks
+1. Scan **SEMUA** folder `docs/improvements/*_improvements/` (urutkan kronologis) — **jangan hanya folder tanggal terbaru**! Task `PENDING`, `IN PROGRESS`, `BLOCKED`, `INTERRUPTED`, atau lock dari tanggal sebelumnya yang belum selesai **WAJIB tetap dianggap aktif** dan tidak boleh diabaikan.
+2. Pastikan direktori lock tersedia pada folder terkait: `docs/improvements/<folder>/tasks/.locks/`.
+3. Pindai file lock aktif di `tasks/.locks/*.lock` serta `.imdo/claims.json`:
    - Task yang memiliki file `.lock` aktif (< 30 menit) atau berstatus `🔵 IN PROGRESS` di Master Tracker dianggap **SEDANG BERJALAN di sesi/terminal lain** dan **WAJIB DILEWATI (SKIPPED)**.
-   - Jika lock file berusia > 30 menit (stale akibat proses/terminal crash), sistem berhak mengabaikannya (*stale lock recovery*).
+   - Jika lock file berusia > 30 menit (**stale** akibat koneksi terputus / crash) atau ada claim `status: "active" | "interrupted" | "stale"` yang belum `released`:
+     - **JANGAN menganggap task selesai dan JANGAN menghapusnya diam-diam**.
+     - Tandai status task sebagai `⚠️ INTERRUPTED` (jika belum `⛔ BLOCKED`), catat pemulihan di `.imdo/state.json` `events`, inspeksi `git status` / `git diff` terlebih dahulu, lalu ambil alih/lanjutkan hingga verifikasi benar-benar lulus.
+   - Jika sebuah task punya status beda antara file task dan Master Tracker (mis. file `PENDING`/`BLOCKED`, tracker `COMPLETED`), **anggap BELUM SELESAI** sampai diverifikasi ulang.
 
 4. Tentukan target task yang akan dieksekusi:
 
@@ -87,8 +90,9 @@ Sebelum agen atau subagent mulai mengedit kode:
        - `B)` Pecah file/modul agar terisolasi per track (**SPLIT**)
        - `C)` Gabungkan kedua task ke 1 worker saja (**MERGE**)
    - **JIKA AMAN (tidak ada overlap)**:
-     - Daftarkan daftar file yang akan diedit ke `.imdo/claims.json` (`status: "active"`).
-     - Setelah task selesai (`🟢 COMPLETED`), **WAJIB hapus klaim** task tersebut dari `.imdo/claims.json`.
+     - Daftarkan daftar file yang akan diedit ke `.imdo/claims.json` (`status: "active"`, sertakan `title` singkat dan `updated_at`).
+     - Untuk perbaikan **manual / ad-hoc** di luar `/do <id>` (mis. user mengetik *"coba perbaiki"* untuk mengatasi blocker), **WAJIB** ikat claim ke `task_id` terkait (mis. `C13` / `B08`) atau gunakan `task_id: "ADHOC-<slug>"` lengkap dengan `title` & `status: "active"` agar tetap terlihat di Kanban/Tasks bila koneksi terputus di tengah jalan.
+     - Setelah task **benar-benar terverifikasi selesai** (`🟢 COMPLETED`), **WAJIB hapus / ubah klaim menjadi `released`** dari `.imdo/claims.json`.
 3. Jika terdapat `.imdo/workers.json` / `.imdo/state.json`, tandai worker yang menjalankan task ini sebagai `working` (dengan `current_task: "<task-id>"`, `current_title`, `updated_at`) sehingga panel **Workers** dan **n8n Pipeline Graph** di Herdr Harness menampilkan progres secara langsung.
 4. Segera perbarui status task tersebut di file task markdown (`tasks/<task-id>-*.md`) dan tabel Master Tracker terkait (`tasks/00-master-tracker-*.md`) menjadi:
    `🔵 IN PROGRESS`
@@ -113,14 +117,27 @@ Sebelum agen atau subagent mulai mengedit kode:
     - Jika target adalah Track C (`C...`): Jalankan verifikasi Track C saja.
   - Berikan prompt dengan path absolut file task (`file://...`) dan instruksikan subagent untuk **HANYA FOKUS pada acceptance criteria task `${TARGET_ID}` tersebut**, tanpa menyentuh fitur atau file di luar cakupan task.
 
-### Step 3: Update Status, Release Lock, & Quality Check
-1. Verifikasi bahwa file yang dimodifikasi tersimpan dengan baik dan tidak ada syntax error.
-2. Jalankan formatter/linter, build check, serta **Core / Critical test suite** proyek jika tersedia sesuai tech stack (deteksi otomatis dari konfigurasi proyek, misal `phpunit --configuration phpunit.core.xml`, `npm run test` / `npm run build`, `pytest`, `go test ./...`).
-3. Pastikan tidak ada file test baru yang duplikat untuk domain yang sama atau test kosmetik UI/CSS yang tertinggal (patuhi prinsip *1 Domain = 1 File Test*).
-4. Hapus lock file: `rm -f tasks/.locks/<task-id>.lock`.
-5. Perbarui status task yang baru saja diselesaikan di:
-   - File task masing-masing (`tasks/<task-id>-*.md`) dari `🔵 IN PROGRESS` menjadi `🟢 COMPLETED`.
-   - File Master Tracker terkait (`tasks/00-master-tracker-*.md`) pada tabel checklist menjadi `🟢 COMPLETED`.
+### Step 3: Strict Completion Gate, Blocker Handling, Release Lock, & Quality Check
+1. **Gerbang Selesai Mutlak (Zero Premature Done)**:
+   - Task **HANYA** boleh diubah menjadi `🟢 COMPLETED` jika **SELURUH** kondisi berikut terpenuhi:
+     - Semua perubahan kode sesuai acceptance criteria sudah tersimpan tanpa syntax error.
+     - Formatter/linter, build check, dan **Core / Critical test suite** yang relevan benar-benar **LULUS** (bukan dilewati/gagal sebagian).
+     - Tidak ada dependency / blocker dari task lain (mis. `A33` masih `PENDING` atau test backend gagal).
+     - Tidak ada konflik terbuka di `.imdo/conflicts.json` terkait task ini.
+2. **Jika Terhalang / Belum Selesai (Blocker, Test Gagal, atau Koneksi Terputus)**:
+   - **DILARANG** menandai `🟢 COMPLETED`, dan **DILARANG** menghapus jejak task lalu sekadar mengembalikan worker ke `idle`!
+   - Ubah status di file task (`tasks/<task-id>-*.md`) **dan** kolom Status Master Tracker (`tasks/00-master-tracker-*.md`) menjadi **`⛔ BLOCKED`** (jika tertahan dependency/error/test gagal) atau **`⚠️ INTERRUPTED`** (jika terhenti tengah jalan / kuota habis / terputus), dan tambahkan baris:
+     `**Blocker**: <alasan singkat & apa yang harus diselesaikan dulu>`
+   - Perbarui `.imdo/claims.json` agar status claim menjadi `"blocked"` / `"interrupted"` (dengan `blocker_reason`) — **jangan** dihapus sebagai selesai!
+   - Catat event ke `.imdo/state.json` `events` (`status: "blocked"` / `"interrupted"`) agar langsung muncul di **Kanban**, **Logs**, dan `/list-tasks`.
+   - Di tabel Master Tracker, selalu letakkan status di **kolom Status tersendiri** dan **JANGAN** menulis kata `COMPLETED`/`DONE`/`SELESAI` di kolom deskripsi task yang belum selesai.
+3. **Jika 100% Lulus Verifikasi**:
+   - Pastikan tidak ada file test baru yang duplikat untuk domain yang sama atau test kosmetik UI/CSS yang tertinggal (patuhi prinsip *1 Domain = 1 File Test*).
+   - Hapus lock file: `rm -f tasks/.locks/<task-id>.lock`.
+   - Hapus atau tandai `status: "released"` pada claim terkait di `.imdo/claims.json`.
+   - Perbarui status task yang baru saja diselesaikan di:
+     - File task masing-masing (`tasks/<task-id>-*.md`) dari `🔵 IN PROGRESS` / `⛔ BLOCKED` / `⚠️ INTERRUPTED` menjadi `🟢 COMPLETED` (hapus baris `**Blocker**` jika sudah beres).
+     - File Master Tracker terkait (`tasks/00-master-tracker-*.md`) pada kolom Status tabel checklist menjadi `🟢 COMPLETED`.
 
 ### Step 3.5: Mandatory Post-Test Data Cleanup & Zero Collateral Damage Protocol
 Jika eksekusi task melibatkan pengujian / verifikasi langsung yang membuat data dummy/testing (seperti akun test, transaksi uji coba, berkas upload sementara, token auth):

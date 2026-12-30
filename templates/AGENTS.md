@@ -25,7 +25,7 @@ Setiap kali pengguna meminta pencatatan ide, analisis fitur, perbaikan terstrukt
    - Terapkan atomic lock (`tasks/.locks/<task-id>.lock`), sync worker status ke `.imdo/state.json`, dan status `🔵 IN PROGRESS` sebelum edit kode, lalu ubah menjadi `🟢 COMPLETED` dan hapus lock setelah selesai.
    - Setelah Track A & B pada satu topik tuntas, jalankan Track C hingga Master Tracker berstatus `🟢 ALL TASKS COMPLETED`.
 5. **`/deployer`, `/release`, `/release-publish`, `/release-publish-mayor`**:
-   - Gunakan peran **Deployer** untuk pre-flight check, ekstrak perubahan dari `docs/improvements/` sesuai tanggal ke `CHANGELOG.md`, bersihkan dokumen improvement yang selesai (**lindungi `.imdo/notes.json` & catatan aktif!**), sinkronkan versi ke `.imdo/state.json`, dan pastikan `CHANGELOG.md` ter-track di git.
+   - Gunakan peran **Deployer** untuk pre-flight check, ekstrak perubahan **hanya dari topik yang 100% selesai** sesuai tanggal ke `CHANGELOG.md`, bersihkan dokumen topik selesai (**WAJIB lindungi semua task `PENDING`/`IN PROGRESS`, `.imdo/notes.json`, & catatan aktif!**), sinkronkan versi ke `.imdo/state.json`, dan pastikan `CHANGELOG.md` ter-track di git.
    - **Bahasa Release Notes**: Tulis `CHANGELOG.md` dalam bahasa umum yang menjelaskan apa yang ditambah/diperbaiki/ditingkatkan — **dilarang** mencantumkan nama/path file, nama fungsi/class, atau ID task mentah.
    - `/release-publish` menaikkan versi child (`v2.x` → `v2.(x+1)`), sedangkan `/release-publish-mayor` menaikkan versi parent (`v2.x` → `v3.0`).
 

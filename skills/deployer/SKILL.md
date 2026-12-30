@@ -28,14 +28,16 @@ Skill ini mengaktifkan peran **Deployer** (`Sora · Deployer` atau nama custom w
 
 ---
 
-## 2. Proteksi Mutlak Notes & State
+## 2. Proteksi Mutlak Task Belum Selesai, Notes & State
 
-- **JANGAN PERNAH** menghapus `.imdo/` atau `docs/notes/` yang masih berisi catatan dengan status `raw`, `discussing`, atau `decided`.
-- Yang dibersihkan saat rilis hanya:
-  - `docs/improvements/<folder_selesai>/`
+- **JANGAN PERNAH** menghapus:
+  - Topik/PRD/Master Tracker/sub-task di `docs/improvements/` yang masih punya task **`🟡 PENDING`** atau **`🔵 IN PROGRESS`** (termasuk task yang baru dibuat di tahap `/improvements` dan belum disentuh!).
+  - `.imdo/` atau `docs/notes/` yang masih berisi catatan `raw`, `discussing`, `decided`, atau `planned` (yang task-nya belum tuntas).
+- Yang dibersihkan saat rilis **hanya**:
+  - File PRD, Master Tracker, dan sub-task dari topik yang **100% `🟢 ALL TASKS COMPLETED`**
   - `docs/discussions/<file_dari_topik_selesai>.md`
-  - Lockfile sementara di `.locks/`
-- Jika seluruh item di `docs/improvements/` sudah selesai dan `docs/improvements/` kosong, hapus direktori kosong tersebut.
+  - Lockfile sementara milik topik selesai di `.locks/`
+- Jika seluruh topik dalam `docs/improvements/<folder>/` sudah 100% selesai & kosong, baru hapus direktori kosong tersebut.
 
 ---
 

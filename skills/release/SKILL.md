@@ -118,7 +118,7 @@ Setiap entri di `CHANGELOG.md` (dan catatan rilis Git/tag) **WAJIB ditulis denga
    - **Hapus `docs/discussions/<file>.md`** hanya untuk topik yang seluruh task-nya sudah dirilis.
    - **PERTAHANKAN** `docs/notes/` dan `.imdo/notes.json` yang masih berstatus `raw`, `discussing`, `decided`, atau `planned` (yang task-nya belum tuntas), serta `.imdo/workers.json`, `.imdo/claims.json` aktif, dan `.imdo/state.json`.
    - Jika tidak ada topik yang 100% selesai sama sekali, **batalkan penghapusan** dan laporkan ke user daftar task yang masih `PENDING` / `IN PROGRESS`.
-3. Perbarui `.imdo/state.json` (jika ada): catat `current_version`, tambahkan entry baru ke `releases`, dan tandai note berstatus `planned` **hanya dari topik yang baru dirilis** menjadi `done`.
+3. Perbarui `.imdo/state.json` (jika ada): catat `current_version`, tambahkan entry baru ke `releases`. Bersihkan entri `done` dan `planned` **milik topik yang baru dirilis** dari `.imdo/notes.json` (serta diskusi `planned` terkait di `.imdo/discussions.json` dan file lampirannya di `.imdo/attachments/`), sambil **tetap mempertahankan** note `raw`/`discussing`/`decided` yang belum masuk rilis.
 4. Verifikasi dengan `ls` bahwa artefak topik selesai sudah bersih, task yang masih `PENDING` / `IN PROGRESS` tetap utuh 100%, dan `CHANGELOG.md` tersimpan rapi.
 
 ---

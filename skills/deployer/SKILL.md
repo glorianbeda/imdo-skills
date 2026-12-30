@@ -48,6 +48,7 @@ Skill ini mengaktifkan peran **Deployer** (`Sora · Deployer` atau nama custom w
   - File PRD, Master Tracker, dan sub-task dari topik yang **100% `🟢 ALL TASKS COMPLETED`**
   - `docs/discussions/<file_dari_topik_selesai>.md`
   - Lockfile sementara milik topik selesai di `.locks/`
+  - Entri `done` / `planned` milik topik selesai di `.imdo/notes.json`, diskusi `planned` terkait di `.imdo/discussions.json`, serta file lampiran gambarnya di `.imdo/attachments/` (note `raw`/`discussing`/`decided` yang belum masuk rilis tetap dipertahankan!)
 - Jika seluruh topik dalam `docs/improvements/<folder>/` sudah 100% selesai & kosong, baru hapus direktori kosong tersebut.
 
 ---

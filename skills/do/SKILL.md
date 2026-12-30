@@ -66,7 +66,11 @@ When the user types `/do`, `/do [topic]`, or `/do [task-id]`, this skill execute
         - **DILARANG MENGGUNAKAN WILDCARD LONGGAR**: Jangan pernah mencari `*${TARGET_ID}*` atau regex tanpa batas awal! Mencari `*A01*` akan menyebabkan kerancuan karena dapat mencocokkan `A010`, `A011`, atau `A012`.
         - **Fokus Tunggal & Pencegahan Kerancuan (xxx vs xxy)**: Pastikan agen HANYA mengeksekusi file yang memiliki prefix ID persis `${TARGET_ID}-`. Dilarang melompat atau berpindah ke file task lain.
      3. **Validasi Jumlah File yang Ditemukan**:
-        - **0 file ditemukan**: Laporkan error: *"❌ Task ${TARGET_ID} tidak ditemukan di folder aktif docs/improvements/.../tasks/."* Tampilkan daftar Task ID yang tersedia, lalu **BERHENTI (STOP)**.
+        - **0 file ditemukan**:
+          - **Cek dulu baris `${TARGET_ID}` di seluruh `tasks/00-master-tracker-*.md`** sebelum langsung berhenti!
+          - Jika berstatus `⚪ REMOVED` / `MERGED` / `SUPERSEDED` / `DUPLICATE` / `DELETED`: laporkan bahwa task tersebut **sudah ditutup/dihapus** (tidak perlu dieksekusi) dan sarankan task berikutnya. **BERHENTI (STOP)**.
+          - Jika masih tercatat `PENDING` / `BLOCKED` / `IN PROGRESS` di Master Tracker (file task hilang atau sudah digantikan task lain seperti `A50`): laporkan temuan pengganti/duplikatnya dan **tawarkan sinkronisasi baris Master Tracker menjadi `🟢 COMPLETED` (digantikan `<ID>`) atau `⚪ REMOVED`** (jika Master Tracker tidak sedang dikunci claim worker lain). **BERHENTI (STOP)**.
+          - Jika benar-benar tidak ada di file maupun Master Tracker: laporkan error: *"❌ Task ${TARGET_ID} tidak ditemukan di folder aktif docs/improvements/.../tasks/."* Tampilkan daftar Task ID yang tersedia, lalu **BERHENTI (STOP)**.
         - **> 1 file ditemukan (Duplikasi Legasi)**: Laporkan daftar file yang berkonflik dan minta user menyebutkan nama file lengkap agar tidak salah eksekusi. **BERHENTI (STOP)**.
         - **Tepat 1 file ditemukan**: Target terverifikasi valid (`targetTaskFile`).
      4. **Cek Status & Lock**:

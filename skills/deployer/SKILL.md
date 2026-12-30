@@ -17,10 +17,19 @@ Skill ini mengaktifkan peran **Deployer** (`Sora · Deployer` atau nama custom w
    - Periksa `git status`: beri tahu user bila ada perubahan yang belum terkait rilis atau konflik.
    - **Audit Bahasa Release Notes (Wajib)**: Pastikan seluruh poin di `CHANGELOG.md` dan deskripsi tag ditulis dengan **bahasa umum (non-teknis)** yang menjelaskan apa yang ditambah/diperbaiki/ditingkatkan — **bukan** nama/path file, fungsi, class, atau ID task internal.
    - Jalankan smoke/build/lint check terakhir bila belum dijalankan Track C.
-2. **Release Mode Selection** (tawarkan opsi bila user hanya memanggil `/deployer`):
-   - **A) Prepare Release (`/release`)** — Susun `CHANGELOG.md` (`[Unreleased]`), bersihkan `docs/improvements/` & discussion yang sudah `planned`/`done`, **pertahankan `docs/notes/` & `.imdo/notes.json` yang belum `done`**. Belum bump versi/tag.
-   - **B) Minor Publish (`/release-publish`)** — Semua langkah `/release` + bump versi minor (`v2.x` → `v2.(x+1)` atau `v2.1.0` → `v2.2.0`), update manifest (`package.json` / `composer.json` / `Cargo.toml` / `pyproject.toml`), commit, annotated tag, push.
-   - **C) Major Publish (`/release-publish-mayor`)** — Semua langkah `/release` + bump versi major (`v2.x` → `v3.0` atau `v2.4.1` → `v3.0.0`), update manifest, commit, annotated tag, push.
+2. **2-Axis Release Selection** — Pisahkan **Target Environment** dan **Release Bump** agar tidak bentrok:
+   - **Axis 1 — Target Environment** (`[TARGET: DEV|PROD|NONE]`):
+     - **`DEV`**: Deploy ke environment dev/staging (mis. `/deploy`, `/deploy-dev`, atau `./deploy-dev.sh`).
+     - **`PROD`**: Deploy ke server produksi (mis. `/deploy-prod` atau `./deploy-prod.sh`).
+     - **`NONE`**: Hanya urus rilis/changelog/versi tanpa deploy server.
+   - **Axis 2 — Release Bump**:
+     - **A) Prepare Release (`/release`)** — Susun `CHANGELOG.md` (`[Unreleased]`), bersihkan PRD/tracker/sub-task dari topik yang 100% `COMPLETED`, **pertahankan semua task `PENDING`/`IN PROGRESS` & `.imdo/notes.json` aktif**. Belum bump versi/tag — **default paling aman untuk `DEV`**.
+     - **B) Minor Publish (`/release-publish`)** — Semua langkah `/release` + bump versi minor (`v2.x` → `v2.(x+1)` atau `v2.1.0` → `v2.2.0`), update manifest (`package.json` / `composer.json` / `Cargo.toml` / `pyproject.toml`), commit, annotated tag, push.
+     - **C) Major Publish (`/release-publish-mayor`)** — Semua langkah `/release` + bump versi major (`v2.x` → `v3.0` atau `v2.4.1` → `v3.0.0`), update manifest, commit, annotated tag, push.
+   - **Aturan Anti-Bentrok Versi `DEV` vs `PROD` (Wajib)**:
+     - **`DEV` + `/release` (no bump)**: **JANGAN** menaikkan tag versi resmi `PROD`.
+     - **`DEV` + `minor` / `major`**: Gunakan prerelease/suffix **`-dev`** (contoh: `v2.4-dev` / `v2.4.0-dev`) agar tag rilis resmi `PROD` (`v2.4` / `v2.4.0`) tidak pernah tertimpa atau loncat.
+     - **`PROD` + `minor` / `major`**: Gunakan tag versi resmi (`vX.Y` / `vX.Y.Z`).
 3. **Sync State & Auto-Reset Workers ke Herdr Harness (`.imdo/state.json`)**:
    - Catat versi baru, timestamp rilis, mode (`prepare` / `minor` / `major`), commit SHA, dan ringkasan ke `.imdo/state.json` di field `releases` dan `current_version`.
    - Tandai node `deployer` pada pipeline menjadi `completed` (atau `blocked` bila pre-flight gagal).
@@ -45,6 +54,7 @@ Skill ini mengaktifkan peran **Deployer** (`Sora · Deployer` atau nama custom w
 
 Setelah eksekusi selesai, tampilkan:
 - **Deployer Worker**: nama agent Deployer
+- **Target Env**: `DEV` / `PROD` / `NONE` (+ command yang dijalankan)
 - **Mode**: `prepare` / `minor` / `major`
 - **Versi**: `<lama>` → `<baru>`
 - **Pre-Flight**: status test, git tree, lockfiles
